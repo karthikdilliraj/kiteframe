@@ -1,0 +1,44 @@
+/* Link list with explicit first/last edges. The current page is inverted ink,
+   not a link; edge steps are dashed and muted. */
+.k-pagination { margin: 0.9rem 0; }
+
+.k-pagination-list {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.k-pagination-list li { margin: 0; }
+
+.k-pagination-link,
+.k-pagination-current,
+.k-pagination-edge {
+  display: inline-block;
+  padding: 0.25rem 0.6rem;
+  border: 1px solid var(--border, #e3e6ef);
+  border-radius: 6px;
+  font-size: 0.85rem;
+  line-height: 1.5;
+  color: var(--ink, #1c2333);
+  text-decoration: none;
+  background: transparent;
+}
+
+.k-pagination-link:hover { border-color: currentColor; }
+
+.k-pagination-current {
+  border-color: var(--ink, #1c2333);
+  background: var(--ink, #1c2333);
+  color: var(--bg, #ffffff);
+  font-weight: 700;
+}
+
+.k-pagination-edge {
+  border-style: dashed;
+  color: var(--muted, #5b6478);
+  opacity: 0.65;
+}

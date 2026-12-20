@@ -1,0 +1,14 @@
+<label class="k-checkbox" k-bind:for="id">
+  <input
+    class="k-checkbox-input"
+    type="checkbox"
+    k-bind:id="id"
+    k-bind:name="name"
+    k-bind:value="value === undefined || value === null ? 'on' : value"
+    k-bind:checked="checked"
+    k-bind:required="required"
+    k-bind:disabled="disabled"
+    k-bind:aria-invalid="invalid ? 'true' : null"
+    k-bind:aria-describedby="describedBy">
+  <span class="k-checkbox-label" k-text="label"></span>
+</label>

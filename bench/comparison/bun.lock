@@ -1,0 +1,15 @@
+{
+  "lockfileVersion": 1,
+  "configVersion": 1,
+  "workspaces": {
+    "": {
+      "name": "kiteframe-comparison",
+      "dependencies": {
+        "hono": "5.0.1",
+      },
+    },
+  },
+  "packages": {
+    "hono": ["hono@5.0.1", "", {}, "sha512-siurwv4W+0FS3eK2HSrvq01HB3HPC4dQCKtjiKVArZfCFgZldKjAqjrSJwjGTFY3oDjOrholT29hcV/VzMiiWw=="],
+  }
+}

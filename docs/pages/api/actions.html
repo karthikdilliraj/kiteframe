@@ -1,0 +1,23 @@
+<h1>Actions <span class="tag">framework/actions.js</span></h1>
+<p>The form-validation failure helper — re-render the page in place instead of a redirect
+round-trip.</p>
+
+<dl>
+<dt><code>fail(status?, data?)</code> → ActionFailure</dt><dd>an action returns this to re-render its route's page at <code>status</code> (default 422)
+with <code>data</code> (<code>errors</code>, <code>values</code>, …) merged over the loader
+result. The page cache is skipped (the action just changed things).</dd>
+<dt><code>ActionFailure</code> (class)</dt><dd>carries <code>.status</code> and <code>.data</code>.</dd>
+</dl>
+
+<pre><code>import { fail } from 'kiteframe/framework/actions';
+
+export const action = ({ form }) =&gt; {
+  if (!form.get('title')?.trim()) {
+    return fail(422, { errors: { title: 'required' }, values: { title: form.get('title') } });
+  }
+  return '/todos';   // success → 303 PRG
+};</code></pre>
+
+<p>Merge order in the re-rendered page's data: loader → <code>csrfToken</code> → <code>user</code>
+→ <code>locale</code>/<code>i18n</code> → <code>fail()</code> data. Anything the loader reads
+normally is still there; your <code>errors</code>/<code>values</code> sit on top.</p>

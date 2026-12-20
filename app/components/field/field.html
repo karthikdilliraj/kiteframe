@@ -1,0 +1,12 @@
+<div class="k-field" k-bind:data-invalid="error ? 'true' : null">
+  <label class="k-field-label" k-bind:for="id">
+    <span k-text="label"></span>
+    <span class="k-field-required" k-if="required" aria-hidden="true">*</span>
+  </label>
+  <div class="k-field-control" k-if="children" k-html="children"></div>
+  <p class="k-field-help" k-if="help" k-bind:id="id + '-help'"><span k-text="help"></span></p>
+  <p class="k-field-error" k-if="error" k-bind:id="id + '-error'">
+    <span class="k-field-error-marker" aria-hidden="true">!</span>
+    <span k-text="error"></span>
+  </p>
+</div>

@@ -1,0 +1,20 @@
+:root { --bg:#0f1423; --ink:#e6eaf4; --muted:#98a1b8; --accent:#9db4ff; --border:#262d42; }
+* { box-sizing: border-box; }
+body { margin: 0; font: 16px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif; background: var(--bg); color: var(--ink); }
+nav { display: flex; gap: 1.25rem; align-items: center; padding: 0.9rem 1.5rem; background: #161c2f; border-bottom: 1px solid var(--border); }
+nav .brand { font-weight: 700; margin-right: auto; color: var(--ink); text-decoration: none; }
+nav .dim { color: var(--muted); }
+a { color: var(--accent); }
+main { max-width: 860px; margin: 2rem auto; padding: 0 1rem; }
+.card { background: #161c2f; border: 1px solid var(--border); border-radius: 14px; padding: 1.25rem 1.5rem; margin-bottom: 1.25rem; box-shadow: 0 1px 3px rgb(0 0 0 / 0.4); }
+h1 { margin: 0 0 0.6rem; font-size: 1.6rem; }
+.badge { font-size: 0.7rem; font-weight: 600; background: #232a43; color: var(--accent); border-radius: 999px; padding: 0.15rem 0.55rem; }
+.row { display: flex; gap: 0.75rem; margin: 0.75rem 0; }
+input { font: inherit; padding: 0.5rem 0.75rem; border: 1px solid var(--border); border-radius: 10px; background: #0f1423; color: var(--ink); }
+button { font: inherit; font-weight: 600; padding: 0.5rem 1rem; border: none; border-radius: 10px; background: var(--accent); color: #101423; cursor: pointer; }
+.list { list-style: none; padding: 0; display: grid; gap: 0.4rem; }
+.list li { display: flex; gap: 0.6rem; align-items: center; padding: 0.4rem 0.6rem; border: 1px solid var(--border); border-radius: 10px; background: #131928; }
+.list li span { flex: 1; }
+.list form { display: inline-flex; }
+.count { display: inline-block; min-width: 2.5rem; text-align: center; font-weight: 700; font-size: 1.3rem; margin-left: 0.75rem; vertical-align: middle; }
+footer { text-align: center; color: var(--muted); font-size: 0.85rem; padding: 1rem 1rem 2rem; }

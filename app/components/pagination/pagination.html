@@ -1,0 +1,20 @@
+<nav class="k-pagination" k-bind:aria-label="label || 'Pagination'">
+  <ul class="k-pagination-list">
+    <li k-if="prevUrl">
+      <a class="k-pagination-link k-pagination-prev" k-bind:href="prevUrl" rel="prev"><span aria-hidden="true">←</span> <span k-text="prevLabel || 'Previous'"></span></a>
+    </li>
+    <li k-if="!prevUrl">
+      <span class="k-pagination-edge k-pagination-prev"><span aria-hidden="true">←</span> <span k-text="prevLabel || 'Previous'"></span></span>
+    </li>
+    <li k-for="page in pages">
+      <a class="k-pagination-link k-pagination-page" k-if="!page.current" k-bind:href="page.url" k-text="page.label"></a>
+      <span class="k-pagination-current k-pagination-page" k-if="page.current" aria-current="page" k-text="page.label"></span>
+    </li>
+    <li k-if="nextUrl">
+      <a class="k-pagination-link k-pagination-next" k-bind:href="nextUrl" rel="next"><span k-text="nextLabel || 'Next'"></span> <span aria-hidden="true">→</span></a>
+    </li>
+    <li k-if="!nextUrl">
+      <span class="k-pagination-edge k-pagination-next"><span k-text="nextLabel || 'Next'"></span> <span aria-hidden="true">→</span></span>
+    </li>
+  </ul>
+</nav>

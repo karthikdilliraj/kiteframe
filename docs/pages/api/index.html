@@ -1,0 +1,30 @@
+<h1>API reference</h1>
+<p>Every public module, its exports, and its role in the pipeline — the same surface the
+type declarations in <code>types/index.d.ts</code> describe. Engine modules are the
+lower-level SSR; framework modules are what apps use day to day.</p>
+
+<h2>The pipeline at a glance</h2>
+<pre><code>template ──parse──▶ tree ──patch──▶ (directives) ──serialize──▶ HTML
+                      │
+                      └─ compile(template) → compiled function (fast path)
+
+server:  Bun.serve → router → middleware → guards → loader/action → render → respond hooks
+client:  fine.js — payload → mountFine → reactive state → parts (list reconcile)</code></pre>
+
+<p>Two rendering modes and why: <strong>compiled</strong> (<code>render</code>) turns a
+template into a function once (cached) and is the default and fastest; <strong>tree</strong>
+(<code>renderTree</code>/<code>patch</code>) walks the parsed nodes and is what the framework
+uses when a hook needs the tree — magics, themes, components, <code>k-defer</code> sections,
+islands. The compiled and tree outputs are verified equivalent by differential tests.</p>
+
+<dl>
+<dt>Parser</dt><dd>HTML → node tree (elements, text, comments, attributes); entity decoding; <code>cloneNode</code>.</dd>
+<dt>Evaluator</dt><dd>scope chains + the expression sandbox (<code>with</code> + a safe-globals allowlist); magic-resolved via <code>withMagics</code>.</dd>
+<dt>Directives</dt><dd>the <code>k-*</code> patcher — see the <a href="/directives">directives reference</a>.</dd>
+<dt>Serializer</dt><dd>tree → HTML string, with escaping (<code>k-html</code> is the intentional escape hatch).</dd>
+<dt>Compiler</dt><dd>template → JS that emits strings + <code>k-item</code> markers when asked.</dd>
+<dt>Hydrate</dt><dd>the island split: SSR region + JSON payload; the client adopts it in place.</dd>
+<dt>Worker pool</dt><dd>backpressured off-thread rendering for <code>k-defer</code> and streamed pages.</dd>
+</dl>
+
+<p>Pick a module from the API navigation.</p>

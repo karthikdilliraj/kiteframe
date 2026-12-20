@@ -1,0 +1,33 @@
+<h1>Router <span class="tag">framework/router.js</span></h1>
+<p>The heart of Kiteframe: file routes, layouts, loaders/actions, themes, components, auth,
+and the render pipeline. Exported surface:</p>
+
+<dl>
+<dt><code>createRouter(options)</code> → <code>Promise&lt;Router&gt;</code></dt><dd>build the router. Options: <code>root</code>, <code>theme</code>, <code>themeQuery</code>,
+<code>middleware</code>, <code>plugins</code>, <code>auth</code>, <code>csrf</code>,
+<code>security</code>, <code>i18n</code>, <code>cacheTemplates</code>, <code>cacheStore</code> — see the
+<a href="/reference">configuration reference</a>.</dd>
+<dt><code>router.handle(request)</code> → <code>Promise&lt;Response&gt;</code></dt><dd>the whole pipeline: settle auth → middleware → guards → route → loader/action → render → respond hooks.</dd>
+<dt><code>router.render404(pathname)</code></dt><dd>render the app's 404 page.</dd>
+<dt><code>router.clearCache()</code></dt><dd>drop every TTL-cache entry (local or shared store).</dd>
+<dt><code>router.routes</code></dt><dd>the route table (used by <code>kiteframe routes</code>).</dd>
+<dt><code>router.close()</code></dt><dd>shut down the worker pool.</dd>
+<dt><code>NotFound</code> (class)</dt><dd>the not-found error (<code>err.status === 404</code>), thrown for unmatched routes / loader-<code>null</code>.</dd>
+<dt><code>toRoute</code> (symbol)</dt><dd>middleware return value: skip the remaining middleware, go straight to routing.</dd>
+</dl>
+
+<h2>Built-in conventions (files)</h2>
+<dl>
+<dt><code>pages/**/*.html</code></dt><dd>routes; <code>index.html</code> → <code>/</code>; <code>[id].html</code> → param; <code>404.html</code> → the not-found page; <code>_layout.html</code> nested layouts.</dd>
+<dt><code>*.loader.js</code></dt><dd><code>loader({ params, query, request, ctx, locale })</code> → data | <code>null</code>. Async welcome.</dd>
+<dt><code>*.action.js</code></dt><dd><code>action({ params, query, form, request, ctx, locale })</code> → redirect string | <code>Response</code> | <code>fail()</code>.</dd>
+<dt><code>*.page.js</code></dt><dd>page metadata (<code>layout</code>/<code>stream</code>/<code>cache</code>/<code>auth</code>/<code>guest</code>/<code>headers</code>/<code>export</code>).</dd>
+<dt><code>*.islands.js</code></dt><dd>client entry (auto-injected after the theme runtime when the page has islands).</dd>
+</dl>
+
+<h2>Lifecycle order, pinned</h2>
+<p><code>settle auth</code> → <code>plugins' middleware</code> → <code>your middleware</code>
+→ <code>auth gate (page metadata)</code> → <code>loader</code> / <code>CSRF gate → action</code>
+→ <code>render</code> → <code>page-cache</code> → <code>respond hooks</code>. Data injected
+into every page: <code>csrfToken</code>, <code>user</code>, <code>locale</code> +
+<code>i18n.messages</code> (when configured).</p>

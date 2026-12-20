@@ -1,0 +1,76 @@
+<section class="card">
+  <h1>Island → server <span class="badge">fetch + action</span></h1>
+  <p>Client islands aren't sealed off: <a href="/rpc">/rpc</a> demoes an island that calls
+     a server action over <code>fetch</code> and renders the JSON reply — the full
+     client → server → client round trip without a reload.</p>
+</section>
+
+<section class="card">
+  <h1>Auth + data <span class="badge">sessions → sqlite</span></h1>
+  <p>Sign in as <b>ada@kite.dev</b> / <b>kite123</b> (admin) or <b>bob@kite.dev</b>
+     (user) at <a href="/login">/login</a> — sessions, page guards, CSRF and per-user
+     <a href="/todos">/todos</a> rows in <code>data.db</code>, all zero dependencies.</p>
+</section>
+
+<section class="card">
+  <h1 k-text="greeting"></h1>
+  <p>This page was <strong>routed, loaded and rendered</strong> by Kiteframe. Everything above this box is plain SSR.</p>
+  <p>
+    Try <a href="?name=Ada">?name=Ada</a> ·
+    <a href="/items/2">/items/2</a> ·
+    <a href="/missing">a 404</a>
+  </p>
+  <p k-bind:style="'color:' + $theme.accent">Themed by <span k-text="$theme.label"></span> — switch with <a href="?theme=dark">?theme=dark</a>.</p>
+</section>
+
+<section class="card">
+  <h1>Deferred section <span class="badge">k-defer</span></h1>
+  <p>This table renders in a <strong>worker</strong> (off the main event loop).</p>
+  <div k-defer="summary">
+    <p k-text="'Rows: ' + rows.length"></p>
+    <table><tbody><tr k-for="row in rows"><td k-text="row"></td></tr></tbody></table>
+  </div>
+</section>
+
+<section class="card">
+  <h1>Fragments <span class="badge">layout:false</span></h1>
+  <p>Peek at <a href="/embed">/embed</a> — a page rendered without any outer shell.</p>
+</section>
+
+<section class="card">
+  <h1>More Kiteframe <span class="badge">stream + cache</span></h1>
+  <p>See a <a href="/stream">streamed page</a> (worker + chunks) and a
+     <a href="/cached">TTL-cached page</a> (renders once per 30s).</p>
+</section>
+
+<section class="card">
+  <h1>Component library <span class="badge">components/</span></h1>
+  <p>Components registered by the theme render as <strong>server-side custom
+     elements</strong> — no shadow DOM, no client registration, plain HTML out:</p>
+  <k-card title="Element form"
+          body="Use &lt;k-card title=&quot;…&quot; body=&quot;…&quot;&gt; — attributes are string props, and the prop schema still applies."></k-card>
+  <k-button label="Element button"></k-button>
+  <p>Strings by default; <code>{expr}</code>, <code>k-bind:x</code> and
+     <code>k-with="obj"</code> evaluate in the page scope:</p>
+  <k-button label="{ 'Hello from {expr}' }"></k-button>
+  <k-card title="And slots" body="Child content renders in the page scope and lands in the partial's k-html=&quot;children&quot; slot.">
+    <p><em>…slotted content, rendered by the page first.</em></p>
+  </k-card>
+  <p>The <code>k-include</code> form still works:</p>
+  <k-include name="card" k-with="{ title: 'Card from components/card', body: 'Typed props: title and body (strings) — try dropping one to see the warning.' }"></k-include>
+  <k-include name="button" k-with="{ label: 'Themed button (pure SSR)' }"></k-include>
+  <p>…and the same component ships an island: the router loads its client module
+     automatically when the page uses <code>k-hydrate="k-button"</code>:</p>
+  <div k-hydrate="k-button" k-with="{ clicks }">
+    <button class="k-button" type="button" k-on:click="bump()">Clicks: <span k-text="clicks"></span></button>
+  </div>
+</section>
+
+<section class="card">
+  <h1>Hydration island <span class="badge">k-hydrate</span></h1>
+  <p>The big island below rehydrates on the client — click works with no page reload.</p>
+  <div k-hydrate="counter" k-with="{ count }">
+    <button k-on:click="inc()">+</button>
+    <span class="count" k-text="count"></span>
+  </div>
+</section>

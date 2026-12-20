@@ -1,0 +1,40 @@
+<h1>Getting started</h1>
+
+<h2>Scaffold</h2>
+<pre><code>bunx kiteframe new my-app
+cd my-app
+bun install
+bun start.js        # → http://localhost:3000
+bun test            # the generated smoke test</code></pre>
+
+<h2>The shape of an app</h2>
+<pre><code>my-app/
+├── start.js                  # start({ root, port, … })
+├── layouts/default.html      # outer shell: &lt;main k-html="children"&gt;&lt;/main&gt;
+├── pages/
+│   ├── index.html + index.loader.js
+│   └── 404.html
+├── public/style.css          # served at /public/*
+└── plugins/                  # router plugins, auto-discovered</code></pre>
+
+<h2>Development</h2>
+<pre><code>bun run dev                  # watch for changes
+bunx kiteframe routes --root .   # the route table
+bunx kiteframe export --root .   # static export → dist/</code></pre>
+
+<h2>Opt into the full stack</h2>
+<pre><code>import { kiteAuth } from 'kiteframe/framework/plugins/kite-auth';
+import { rateLimit } from 'kiteframe/framework/security';
+
+start({
+  root: import.meta.dir,
+  compression: true,                  // gzip
+  security: {},                       // hardening headers
+  plugins: [kiteAuth({ secret: process.env.SESSION_SECRET })],  // sessions + CSRF
+  middleware: [{ path: '/login', handler: rateLimit({ max: 5 }) }],
+});</code></pre>
+
+<blockquote>Loaders, actions, page metadata and guards all opt in per file — a plain
+`pages/*.html` stays a zero-JS static page forever.</blockquote>
+
+<p><a href="/concepts">Next: the concepts →</a></p>

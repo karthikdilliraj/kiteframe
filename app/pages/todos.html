@@ -1,0 +1,31 @@
+<section class="card">
+  <h1>Todo app</h1>
+  <p class="dim">Per-user rows in <code>data.db</code> (bun:sqlite) — open two tabs as the
+     same user and add in one: the other re-renders live over WebSocket.</p>
+  <form class="row" method="post" action="/todos">
+    <input type="hidden" name="_csrf" k-bind:value="csrfToken">
+    <input name="title" placeholder="What needs doing?" required>
+    <input type="hidden" name="intent" value="add">
+    <button>Add</button>
+  </form>
+  <div k-hydrate="live-todos" k-with="{ todos, left, csrfToken }">
+    <span class="badge" k-text="`${left} left`"></span>
+    <ul class="list">
+      <li k-for="todo in todos">
+        <span k-text="todo.title"></span>
+        <form method="post" action="/todos">
+          <input type="hidden" name="_csrf" k-bind:value="csrfToken">
+          <input type="hidden" name="intent" value="toggle">
+          <input type="hidden" name="id" k-bind:value="todo.id">
+          <button k-text="todo.done ? '✓' : '○'">○</button>
+        </form>
+        <form method="post" action="/todos">
+          <input type="hidden" name="_csrf" k-bind:value="csrfToken">
+          <input type="hidden" name="intent" value="delete">
+          <input type="hidden" name="id" k-bind:value="todo.id">
+          <button>×</button>
+        </form>
+      </li>
+    </ul>
+  </div>
+</section>

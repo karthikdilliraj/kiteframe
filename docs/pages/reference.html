@@ -1,0 +1,44 @@
+<h1>Configuration reference</h1>
+
+<h2>Page metadata — <code>*.page.js</code></h2>
+<pre><code>export default {
+  layout: 'theme' | 'app' | false,   // theme shell | layouts/default.html | bare fragment
+  stream: true,                      // worker-rendered chunked response (no islands/partials)
+  cache: 30,                         // TTL seconds (cache checked BEFORE loaders)
+  headers: { 'content-security-policy': '…' },   // override/extend security set per page
+  auth: true | ['admin'] | 'perm' | { any/all } | ({ user }) =&gt; bool,
+  guest: true,                       // must be anonymous
+  export: ['a', 'b'],                // static-export values for dynamic segments
+};</code></pre>
+
+<h2>Loader / action arguments</h2>
+<pre><code>export const loader = ({ params, query, request, ctx, locale }) =&gt; data | null; // null → 404
+export const action = ({ params, query, form, request, ctx, locale }) =&gt;
+  '/redirect' | fail(status, data) | Response;</code></pre>
+<p>Loader-undefined becomes <code>{}</code>; loader-null renders the 404 page. Actions are
+POST-only and CSRF-gated when <code>csrf</code> is configured; a non-Response string returns
+a 303 (PRG).</p>
+
+<h2><code>createRouter()</code> / <code>start()</code> options</h2>
+<table>
+<tr><th>Option</th><th>Meaning</th></tr>
+<tr><td><code>root</code></td><td>app directory (pages/, layouts/, public/, themes/, components/, plugins/)</td></tr>
+<tr><td><code>theme</code>, <code>themeQuery</code></td><td>default theme; <code>?theme=dark</code> per-request override</td></tr>
+<tr><td><code>middleware</code></td><td>array or <code>{ path, handler }</code> entries — Response short-circuits, object extends ctx, <code>toRoute</code> skips</td></tr>
+<tr><td><code>plugins</code></td><td>explicit router plugins (after file-discovered ones)</td></tr>
+<tr><td><code>auth</code></td><td><code>{ secret?, getUser?, cookieName?, loginPath?, homePath?, sessionKey?, userKey? }</code> — without <code>secret</code>, guards run off middleware-provided ctx (BYO auth)</td></tr>
+<tr><td><code>csrf</code></td><td><code>{ secret?, field?, header?, dataKey? }</code> — session-bound tokens on every action</td></tr>
+<tr><td><code>security</code></td><td><code>{ headers }</code> over the safe default set, applied to pages/404s</td></tr>
+<tr><td><code>i18n</code></td><td><code>{ locales, defaultLocale, messages }</code> — locale-prefixed routing</td></tr>
+<tr><td><code>cacheTemplates</code></td><td>Reuse template sources, parsed trees, and layout lookups. Enabled by default in production <code>start()</code>. Set it explicitly for <code>createRouter()</code>. Use a fresh router or restart to load edited templates.</td></tr>
+<tr><td><code>cacheStore</code></td><td>shared TTL-cache backend <code>{ get, set, clear? }</code></td></tr>
+<tr><td><code>dev</code>, <code>port</code>, <code>compression</code></td><td>start() only: dev reload/overlay, listen port, gzip plugin</td></tr>
+<tr><td><code>websocket</code></td><td>start() only: <code>{ path?, identify?, open, message, close }</code></td></tr>
+</table>
+
+<h2>CLI</h2>
+<pre><code>kiteframe new my-app [--framework path]   # scaffold
+kiteframe routes [--root dir]             # route table
+kiteframe export [--root dir] [--out dist] [--base /site]   # static export</code></pre>
+
+<p><a href="/benchmarks">Next: benchmarks →</a></p>

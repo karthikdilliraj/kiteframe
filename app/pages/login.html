@@ -1,0 +1,19 @@
+<section class="card">
+  <h1>Sign in <span class="badge">guest</span></h1>
+  <p k-if="error" class="error-text">Wrong email or password.</p>
+  <form method="post" action="/login">
+    <input type="hidden" name="_csrf" k-bind:value="csrfToken">
+    <input type="hidden" name="next" k-bind:value="next">
+    <label>Email
+      <input name="email" type="email" autocomplete="username" k-bind:value="(values && values.email) || ''" required>
+    </label>
+    <label>Password
+      <input name="password" type="password" autocomplete="current-password" required>
+    </label>
+    <button class="k-button" type="submit">Sign in</button>
+  </form>
+  <p class="dim">
+    Demo accounts — <b>ada@kite.dev</b> / kite123 (admin) · <b>bob@kite.dev</b> / kite123 (user).
+    Login is rate-limited (10/min) and CSRF-gated like every action.
+  </p>
+</section>

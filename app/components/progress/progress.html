@@ -1,0 +1,15 @@
+<div class="k-progress" k-bind:data-state="value === undefined || value === null ? 'indeterminate' : 'determinate'">
+  <label class="k-progress-label">
+    <span class="k-progress-head">
+      <span class="k-progress-text" k-text="label"></span>
+      <span class="k-progress-value" k-if="value !== undefined && value !== null" k-text="valueText || Math.round(value / (max || 100) * 100) + '%'"></span>
+    </span>
+    <progress
+      class="k-progress-bar"
+      k-bind:max="max || 100"
+      k-bind:value="value"
+      k-bind:aria-valuetext="value !== undefined && value !== null && valueText ? valueText : null">
+      <span k-text="valueText || (value === undefined || value === null ? 'In progress' : Math.round(value / (max || 100) * 100) + '%')"></span>
+    </progress>
+  </label>
+</div>

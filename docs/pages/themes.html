@@ -1,0 +1,24 @@
+<h1>Themes as plugins</h1>
+<pre><code>// themes/dark/index.js — every field optional, paths relative to the theme
+export default {
+  css: ['style.css'],                       // &lt;link&gt; into &lt;head&gt;
+  layout: 'layout.html',                    // outer shell
+  components: ['card', 'button'],           // component library registration
+  partials: { nav: 'partials/nav.html' },   // &lt;k-include name="nav"&gt;
+  magics: { $theme: () =&gt; ({ accent: '#9db4ff' }) },  // SSR expressions
+  store: { theme: 'dark' },                 // client $store seed
+  runtime: 'runtime.js',                    // client module, before islands
+  head() { return '&lt;meta name="theme-color" content="#101423"&gt;'; },
+};</code></pre>
+
+<h2>Per-request, per-request isolated</h2>
+<pre><code>/todos              → default theme
+/todos?theme=dark   → dark theme, only this request</code></pre>
+<p>Magic factories re-bind per render, so mixing themes concurrently never bleeds.
+Inherit via relative paths (<code>layout: '../default/layout.html'</code>).</p>
+
+<h2>Components plug into themes</h2>
+<pre><code>&lt;k-include name="card" k-with="{ title, body }"&gt;&lt;/k-include&gt;
+&lt;k-card title="Element form" body="Same component, typed props"&gt;&lt;/k-card&gt;</code></pre>
+
+<p><a href="/components">Next: the component library →</a></p>

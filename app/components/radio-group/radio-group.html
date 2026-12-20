@@ -1,0 +1,26 @@
+<fieldset
+  class="k-radio-group"
+  k-data="{ groupId: String(id || name || 'radio').replace(/[^a-zA-Z0-9_-]/g, '-') }"
+  k-bind:id="id"
+  k-bind:disabled="disabled"
+  k-bind:aria-describedby="describedBy">
+  <legend class="k-radio-group-legend" k-text="legend"></legend>
+  <div class="k-radio-group-options">
+    <label
+      class="k-radio"
+      k-for="(option, index) in options"
+      k-bind:for="groupId + '-' + index">
+      <input
+        class="k-radio-input"
+        type="radio"
+        k-bind:id="groupId + '-' + index"
+        k-bind:name="name"
+        k-bind:value="option.value ?? option.label"
+        k-bind:checked="value !== undefined && value !== null && String(value) === String(option.value ?? option.label)"
+        k-bind:disabled="option.disabled"
+        k-bind:required="required"
+        k-bind:aria-invalid="invalid ? 'true' : null">
+      <span class="k-radio-label" k-text="option.label"></span>
+    </label>
+  </div>
+</fieldset>

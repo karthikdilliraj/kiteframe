@@ -1,0 +1,94 @@
+/* Native <dialog>. The SSR state is `open`, so the panel reads as an inline
+   section without JavaScript; the enhancer removes that state and reveals the
+   trigger. No custom focus trap or Escape handler: showModal() supplies both. */
+.k-dialog { margin: 1rem 0; }
+
+.k-dialog .k-dialog-trigger { display: none; }
+
+.k-dialog[data-k-dialog-enhanced] .k-dialog-trigger {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.45rem 0.9rem;
+  border: 1px solid var(--ink, #1c2333);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--ink, #1c2333);
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  line-height: 1.45;
+  cursor: pointer;
+}
+
+.k-dialog[data-k-dialog-enhanced] .k-dialog-trigger:hover {
+  background: var(--ink, #1c2333);
+  color: var(--bg, #ffffff);
+}
+
+.k-dialog-trigger:focus-visible,
+.k-dialog-close:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+
+.k-dialog-panel {
+  width: min(34rem, calc(100vw - 2rem));
+  max-height: calc(100vh - 2rem);
+  padding: 0;
+  border: 1px solid var(--border, #e3e6ef);
+  border-radius: 10px;
+  background: var(--bg, #ffffff);
+  color: var(--ink, #1c2333);
+  box-shadow: 0 18px 50px rgb(0 0 0 / 0.25);
+  overflow: auto;
+}
+
+/* Without JavaScript the dialog is the fallback UI: keep it in normal flow
+   instead of the UA's positioned dialog box. Enhanced modals are unchanged. */
+.k-dialog:not([data-k-dialog-enhanced]) .k-dialog-panel {
+  position: static;
+  inset: auto;
+  margin: 1rem 0;
+  max-height: none;
+}
+
+.k-dialog-panel::backdrop { background: rgb(0 0 0 / 0.5); }
+
+.k-dialog-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem 1.25rem;
+  border-bottom: 1px solid var(--border, #e3e6ef);
+}
+
+.k-dialog-title {
+  margin: 0;
+  font-size: 1.05rem;
+  line-height: 1.4;
+}
+
+.k-dialog .k-dialog-close { display: none; }
+
+.k-dialog[data-k-dialog-enhanced] .k-dialog-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  border: 1px solid var(--border, #c9cdd6);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--ink, #1c2333);
+  font: inherit;
+  font-size: 1.1rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.k-dialog-close:hover { border-color: currentColor; }
+
+.k-dialog-body { padding: 1rem 1.25rem 1.25rem; line-height: 1.55; }

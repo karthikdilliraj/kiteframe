@@ -1,0 +1,13 @@
+<section>
+  <h1 k-text="title"></h1>
+  <p><a href="/plain">Plain page without React</a></p>
+
+  <div k-react="Counter" k-with="{ initial, label: 'First counter', step: 2 }"></div>
+  <div class="second" k-react="Counter" k-with="{ initial: second, label: 'Second counter', note: hostile }"></div>
+  <div k-react="Counter" k-react-client k-with="{ initial: 100, label: 'Client-only counter', step: 5 }"></div>
+
+  <div k-hydrate="fine-count" k-with="{ count: fineStart }">
+    <button k-on:click="inc()" type="button">Fine increment</button>
+    <output k-text="count"></output>
+  </div>
+</section>

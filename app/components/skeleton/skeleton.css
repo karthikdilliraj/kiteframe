@@ -1,0 +1,46 @@
+/* Decorative loading placeholders. Monochrome fill, three shapes
+   (text|block|circle) and three sizes (sm|md|lg). The pulse is opt-in by
+   browser preference only: no animation under prefers-reduced-motion. */
+.k-skeleton {
+  --k-skeleton-h: 0.9rem;
+  --k-skeleton-fill: rgba(127, 127, 127, 0.18);
+  display: block;
+  width: 100%;
+  height: var(--k-skeleton-h);
+  max-width: 100%;
+  background-color: var(--k-skeleton-fill);
+  border-radius: 4px;
+  pointer-events: none;
+  user-select: none;
+}
+
+.k-skeleton[data-size="sm"] { --k-skeleton-h: 0.6rem; }
+.k-skeleton[data-size="lg"] { --k-skeleton-h: 1.3rem; }
+
+.k-skeleton[data-shape="block"] {
+  --k-skeleton-h: 4rem;
+  border-radius: 8px;
+}
+
+.k-skeleton[data-shape="block"][data-size="sm"] { --k-skeleton-h: 2.25rem; }
+.k-skeleton[data-shape="block"][data-size="lg"] { --k-skeleton-h: 6rem; }
+
+.k-skeleton[data-shape="circle"] {
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 50%;
+}
+
+.k-skeleton[data-shape="circle"][data-size="sm"] { width: 1.5rem; height: 1.5rem; }
+.k-skeleton[data-shape="circle"][data-size="lg"] { width: 4rem; height: 4rem; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .k-skeleton {
+    animation: k-skeleton-pulse 1.6s ease-in-out infinite;
+  }
+}
+
+@keyframes k-skeleton-pulse {
+  0%, 100% { opacity: 0.65; }
+  50% { opacity: 0.95; }
+}

@@ -1,0 +1,58 @@
+<h1>Build server-rendered apps</h1>
+<p>In Kiteframe, an HTML template defines the page, a JavaScript loader fetches its
+data, and directives like <code>k-text</code> and <code>k-if</code> tell the server
+what to render. Add client-side JavaScript to the parts of the page that need it.</p>
+
+<pre><code>bunx kiteframe new my-app
+cd my-app
+bun install
+bun start.js</code></pre>
+
+<p>This entire site is a Kiteframe app exported to static HTML — every page you are reading
+was rendered by the router and written to disk by <code class="shell">kiteframe export</code>.</p>
+
+<h2>The stack at a glance</h2>
+<dl class="stack-overview">
+  <div>
+    <dt>Routing</dt>
+    <dd><code>pages/*.html</code> → <code>/</code>, dynamic segments <code>[id]</code>, nested <code>_layout.html</code>, 404s</dd>
+  </div>
+  <div>
+    <dt>Data</dt>
+    <dd><code>*.loader.js</code> reads (returns data or <code>null</code> → 404); <code>*.action.js</code> mutates (303 PRG, CSRF-gated)</dd>
+  </div>
+  <div>
+    <dt>UI</dt>
+    <dd>directives (<code>k-text</code>, <code>k-if</code>, <code>k-for</code>, <code>k-bind</code>, <code>k-model</code>…), hydration islands with a fine-grained reactive runtime</dd>
+  </div>
+  <div>
+    <dt>Design</dt>
+    <dd>themes-as-plugins: css, layout, partials, magics, store, runtime; <code>?theme=dark</code> per request</dd>
+  </div>
+  <div>
+    <dt>Components</dt>
+    <dd><code>components/*/</code> manifests: partials, islands, css, typed props, <code>&lt;k-card&gt;</code> element form</dd>
+  </div>
+  <div>
+    <dt>Auth</dt>
+    <dd>signed-cookie sessions, page guards (<code>auth:</code>/roles/permissions/guest), CSRF tokens, Better Auth adapter</dd>
+  </div>
+  <div>
+    <dt>Ops</dt>
+    <dd>security headers, rate limiting, ETags, gzip, TTL page cache, mult-instance store seams, dev mode</dd>
+  </div>
+  <div>
+    <dt>Tooling</dt>
+    <dd>CLI scaffold + routes + static export, type declarations, benchmarks</dd>
+  </div>
+</dl>
+
+<p><a href="/getting-started">Start here →</a></p>
+
+<h2>Reference index</h2>
+<ul>
+<li><a href="/directives">Directives reference</a> — every <code>k-*</code>, with semantics and order</li>
+<li><a href="/plugins">Plugins</a> — writing one + the shipped catalog</li>
+<li><a href="/reference">Configuration reference</a> — page meta, loader/action args, router options, CLI</li>
+<li><a href="/benchmarks">Benchmarks</a> — full-stack numbers and what they mean</li>
+</ul>

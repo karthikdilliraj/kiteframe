@@ -1,0 +1,14 @@
+{
+  "name": "kiteframe-react-islands-example",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "bun start.js",
+    "dev": "bun --watch start.js",
+    "export": "bun ../../framework/cli.js export --root . --out dist --base /site"
+  },
+  "dependencies": {
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "name": "kiteframe-comparison",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "hono": "5.0.1"
+  }
+}

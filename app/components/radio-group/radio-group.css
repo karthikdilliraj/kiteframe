@@ -1,0 +1,51 @@
+/* Native radio group: fieldset/legend for the group name, wrapping labels for
+   each option. IDs are derived from the caller's id (or name) plus the option
+   index, so SSR and re-renders produce the same stable IDs. */
+.k-radio-group {
+  min-width: 0;
+  margin: 0.9rem 0;
+  padding: 0;
+  border: 0;
+  color: var(--ink, #1c2333);
+}
+
+.k-radio-group-legend {
+  display: block;
+  margin-bottom: 0.35rem;
+  padding: 0;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.k-radio-group-options {
+  display: grid;
+  gap: 0.4rem;
+}
+
+.k-radio {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.92rem;
+  line-height: 1.4;
+  cursor: pointer;
+}
+
+.k-radio-input {
+  width: 1.05rem;
+  height: 1.05rem;
+  margin: 0;
+  accent-color: var(--accent, #4f6df5);
+  cursor: inherit;
+}
+
+.k-radio-input:focus-visible {
+  outline: 2px solid var(--accent, #4f6df5);
+  outline-offset: 2px;
+}
+
+.k-radio-input:disabled { cursor: not-allowed; }
+
+.k-radio-input:disabled + .k-radio-label { opacity: 0.6; }
+
+.k-radio-group:disabled .k-radio-group-legend { opacity: 0.6; }

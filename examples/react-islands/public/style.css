@@ -1,0 +1,5 @@
+body { max-width: 42rem; margin: 2rem auto; padding: 0 1rem; font: 16px/1.5 system-ui, sans-serif; }
+.counter { border: 1px solid #d7d7e0; border-radius: 8px; padding: 1rem; margin: 1rem 0; }
+.counter h2 { margin: 0 0 .5rem; font-size: 1rem; }
+.counter output { display: inline-block; min-width: 2ch; font-variant-numeric: tabular-nums; margin-right: .5rem; font-weight: 600; }
+.note { background: #f6f6fa; padding: .5rem; border-radius: 4px; white-space: pre-wrap; word-break: break-word; }

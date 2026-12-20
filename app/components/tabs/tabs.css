@@ -1,0 +1,60 @@
+/* Tabs: without JavaScript the panels stack as readable sections. The enhancer
+   adds .k-tabs-list and hides inactive panels with `hidden`; the same styles
+   then present a quiet monochrome tab strip. */
+.k-tabs { margin: 1rem 0; color: var(--ink, #1c2333); }
+
+.k-tabs-panels > * {
+  margin: 0;
+}
+
+.k-tabs-panels > * + * {
+  margin-top: 0.9rem;
+  padding-top: 0.9rem;
+  border-top: 1px dashed var(--border, #c9cdd6);
+}
+
+.k-tabs[data-k-tabs-enhanced] .k-tabs-panels > * + * {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
+}
+
+.k-tabs-panels > [hidden] { display: none !important; }
+
+.k-tabs-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  margin: 0 0 0.9rem;
+  padding: 0 0 0.4rem;
+  border-bottom: 1px solid var(--border, #e3e6ef);
+}
+
+.k-tabs-tab {
+  appearance: none;
+  margin: 0;
+  padding: 0.4rem 0.75rem;
+  border: 1px solid transparent;
+  border-bottom: 2px solid transparent;
+  border-radius: 6px 6px 0 0;
+  background: transparent;
+  color: var(--muted, #5b6478);
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  line-height: 1.45;
+  cursor: pointer;
+}
+
+.k-tabs-tab:hover { color: var(--ink, #1c2333); }
+
+.k-tabs-tab[aria-selected="true"] {
+  border-bottom-color: var(--ink, #1c2333);
+  background: rgba(127, 127, 127, 0.06);
+  color: var(--ink, #1c2333);
+}
+
+.k-tabs-tab:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -2px;
+}

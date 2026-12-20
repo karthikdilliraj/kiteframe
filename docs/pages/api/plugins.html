@@ -1,0 +1,53 @@
+<h1>Plugins <span class="tag">framework/plugins/</span></h1>
+<p>Shipped router plugins. Each is a factory returning a plugin object; use in
+<code>plugins: [...]</code> or as a <code>plugins/*.js</code> file. The plugin <em>concept</em>
+(shapes, hooks, ordering) is in the <a href="/plugins">plugins guide</a>.</p>
+
+<dl>
+<dt><code>kiteAuth({ secret?, getUser?, cookieName?, loginPath?, homePath?, csrf? })</code></dt><dd>the built-in stack as one plugin (sessions + guards + CSRF). Also exports
+<code>requireAuth({ loginPath? })</code> and <code>requireRole(roles, { homePath? })</code>
+middleware factories for path-scoped guards.</dd>
+<dt><code>betterAuth(authInstance, { mountPath? })</code></dt><dd>Better Auth adapter: mounts its routes + settles <code>ctx.session</code>/<code>ctx.user</code>
+onto the guard/CSRF contract. Written against the instance, zero deps.</dd>
+<dt><code>database(adapter)</code></dt><dd>Optional plugin that adds the adapter's native client as <code>ctx.db</code>
+for loaders and actions and closes the adapter with the router. Import
+<code>openSQLite({ filename, readonly?, busyTimeout? })</code> from
+<code>kiteframe/framework/database/sqlite</code> (sync),
+<code>openPostgres({ url, schema? })</code> from
+<code>kiteframe/framework/database/postgres</code> (async Bun SQL client), or
+<code>openMongo({ client, database, lockTimeout?, lockLease? })</code> from
+<code>kiteframe/framework/database/mongo</code> (async caller-owned native Db;
+<code>adapter.close()</code> does not close the supplied MongoClient). MongoDB
+is opt-in and the framework still has zero npm dependencies. See the
+<a href="/plugins#database">schema, ownership and migration guide</a>.</dd>
+<dt><code>search(adapter)</code></dt><dd>Server-only plugin registering the adapter's public search
+operations as non-enumerable <code>ctx.search</code> for loaders and actions, outside page cache keys.
+The adapter owns credentials and engine settings; <code>ctx.search</code> exposes only
+<code>query</code>, <code>index</code>, <code>delete</code>, <code>listIds</code>, <code>setup</code>.
+Import <code>openMeilisearch({ host, index, searchKey?, indexKey?, apiKey?, requestTimeoutMs?,
+taskTimeoutMs?, taskPollMs?, maxLimit? })</code> from <code>kiteframe/framework/search/meilisearch</code>,
+<code>openTypesense({ host, collection, searchKey?, indexKey?, apiKey?, requestTimeoutMs?, maxLimit?, queryBy? })</code>
+from <code>kiteframe/framework/search/typesense</code>, or
+<code>openElasticsearch({ host, index, searchKey?, indexKey?, apiKey?, requestTimeoutMs?, maxLimit?, searchFields?, refresh?, numberOfShards?, numberOfReplicas? })</code>
+from <code>kiteframe/framework/search/elasticsearch</code>. All three validate config/documents/queries,
+use Bun fetch with zero npm dependencies, keep native schema/mapping settings inside the adapter,
+and surface failed tasks, row/item bulk failures, incompatible pre-existing index settings and
+timeouts as <code>SearchError</code> (see each module's TypeScript declarations). The docs provider
+is selected with <code>DOCS_SEARCH_PROVIDER</code> or a single configured provider URL, with
+<code>MEILISEARCH_*</code> settings kept backwards compatible.
+See the <a href="/plugins#search">search setup, indexing command and adapter guide</a>.</dd>
+<dt><code>etag({ hashLength? })</code></dt><dd>ETags + <code>If-None-Match → 304</code>. TTL-cached pages reuse a store-time digest
+(no per-request hashing); streams/no-store skipped.</dd>
+<dt><code>compress({ minBytes? })</code></dt><dd>gzip respond hook: size floor, <code>Vary: Accept-Encoding</code>, skips streams.</dd>
+<dt><code>requestId({ header?, inbound? })</code></dt><dd>one ID per response (response-side — keeps the page-cache key stable).</dd>
+</dl>
+
+<h2>Plugin shape, for writing your own</h2>
+<pre><code>export default {
+  name: 'mine',
+  middleware: async (req, info) =&gt; ({ /* extends ctx */ }),
+  options: { /* router option defaults */ },
+  serverContext: { /* services for loaders and actions */ },
+  close: () =&gt; { /* release resources held by this router */ },
+  respond: async (res, info) =&gt; ({ /* header: value */ }),
+};</code></pre>

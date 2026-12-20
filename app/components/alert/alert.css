@@ -1,0 +1,26 @@
+/* Inline feedback. Static alerts stay quiet for screen readers (no role,
+   no aria-live); the opt-in `live` prop supplies role="alert". Tones remain
+   monochrome: border pattern/weight and a grey wash distinguish them. */
+.k-alert {
+  border: 1px solid var(--border, #e3e6ef);
+  border-left: 4px solid var(--ink, #1c2333);
+  border-radius: 8px;
+  padding: 0.75rem 1rem;
+  margin: 0.75rem 0;
+  color: var(--ink, #1c2333);
+  background: transparent;
+}
+
+.k-alert-title {
+  margin: 0 0 0.25rem;
+  font-size: 0.95rem;
+  line-height: 1.4;
+}
+
+.k-alert-message { margin: 0; line-height: 1.55; }
+
+.k-alert[data-tone="neutral"] { border-left-color: var(--border, #c9cdd6); }
+.k-alert[data-tone="info"] { border-left-style: dashed; }
+.k-alert[data-tone="success"] { background: rgba(127, 127, 127, 0.07); }
+.k-alert[data-tone="warning"] { border-left-width: 6px; }
+.k-alert[data-tone="danger"] { border-left-width: 6px; background: rgba(127, 127, 127, 0.12); }

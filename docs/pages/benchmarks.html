@@ -1,0 +1,54 @@
+<h1>Benchmarks</h1>
+<p>Use <code>bun run bench:kit</code> for the full-stack demo app and
+<code>bun run bench</code> or <code>bun run bench:heavy</code> for renderer and streaming tests.</p>
+
+<h2>Kiteframe and Hono over HTTP</h2>
+<pre><code>cd bench/comparison
+bun install --frozen-lockfile
+bun compare.mjs &gt; local-results.json</code></pre>
+<p>The comparison runs Kiteframe and Hono JSX in separate Bun processes on
+loopback. Both use the same in-memory SQLite fixtures, the same session and
+CSRF primitives, and equivalent rendered HTML. Kiteframe uses its
+production template cache.</p>
+<ul>
+<li><strong>Fortunes</strong> reads SQL rows, adds and sorts a row, and renders
+an escaped HTML table. This workload is modeled on TechEmpower Fortunes.</li>
+<li><strong>Account</strong> mixes four authenticated page reads with one
+CSRF-checked form POST that updates SQLite.</li>
+</ul>
+<p>The runner uses 1, 16, and 64 concurrent clients and alternates which
+framework starts first across three rounds. Its JSON includes the individual
+runs, median throughput and latency percentiles, server memory, CPU time,
+and errors. Use <code>--seconds</code> and <code>--rounds</code> to extend
+the run. The harness measures a local workload with warm caches and
+in-memory data.</p>
+
+<h2 id="full-stack-benchmarks">Full stack, in-process router</h2>
+<div class="table-scroll" role="region" aria-labelledby="full-stack-benchmarks" tabindex="0">
+<table>
+<tr><th>Workload</th><th>Req</th><th>Throughput</th><th>Notes</th></tr>
+<tr><td><code>GET /todos</code> — authed + sqlite loader</td><td>3,000</td><td>≈ 2,300 req/s</td><td>holistic: settle auth → getUser (sqlite) → loader → layout</td></tr>
+<tr><td><code>GET /todos</code> — anonymous (guard)</td><td>3,000</td><td>≈ 216,000 req/s</td><td>the 303 guard is essentially free</td></tr>
+<tr><td><code>POST /login</code> — <code>Bun.password.verify</code></td><td>300</td><td>≈ 23 req/s</td><td>strong hashing is <em>supposed</em> to be slow</td></tr>
+<tr><td><code>GET /</code> — themes + components + islands + defer</td><td>500</td><td>≈ 77 req/s</td><td>worker-rendered 5k-row table; heavier than it looks</td></tr>
+<tr><td><code>GET /cached</code> — TTL cache hit</td><td>3,000</td><td>≈ 93,000 req/s</td><td>pre-computed ETag, no re-hash; bounded by per-request settle</td></tr>
+</table>
+</div>
+
+<p class="dim">Measured on Bun 1.3.14, Apple Silicon (M-series), in-process via
+<code>router.handle</code>; your numbers will differ on real sockets, hardware and data.</p>
+
+<h2>What the numbers say</h2>
+<ul>
+<li><strong>Guards are free.</strong> Authentication checks happen before any render work —
+  bouncing anonymous traffic costs ~5 µs.</li>
+<li><strong>The cache does its job.</strong> Cached pages skip loaders <em>and</em> re-hashing:
+  one sha256 per TTL window, then near-free serving with full 304 semantics.</li>
+<li><strong>Password hashing dominates login.</strong> ~43 ms per verify is real security
+  burn; that's the login rate-limit's job to amortize, not the framework's.</li>
+<li><strong>Workers absorb heavy sections.</strong> The 5,000-row deferred table renders
+  off the main event loop — the home page cost is the count of features it demos, not the
+  rows.</li>
+</ul>
+
+<p><a href="/">← Back to the overview</a> · <a href="/reference">← Reference</a></p>

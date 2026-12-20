@@ -1,0 +1,123 @@
+<div id="kiteframe-files-benchmark">
+  <p class="text-small text-muted">Three local HTTP rounds · Concurrent clients shown after each workload</p>
+  <section id="probe-throughput" data-viz-composition>
+    <h3>Throughput</h3>
+    <div data-viz-container></div>
+    <script type="application/json" data-viz-chart>
+      {
+        "id": "probe-throughput",
+        "title": "Throughput",
+        "showHeader": false,
+        "height": 230,
+        "columns": [
+          "Workload",
+          "Current router",
+          "Cached files"
+        ],
+        "spec": {
+          "type": "horizontalBar",
+          "y": "Workload",
+          "x": [
+            "Current router",
+            "Cached files"
+          ],
+          "xLabel": "Requests per second",
+          "showValues": true,
+          "showLegend": true,
+          "valueFormat": {
+            "style": "decimal",
+            "maximumFractionDigits": 0
+          }
+        },
+        "rows": [
+          [
+            "Fortunes · 16",
+            21233.659788069912,
+            32812.70580108175
+          ],
+          [
+            "Fortunes · 64",
+            21373.90240315262,
+            33083.72057020581
+          ],
+          [
+            "Account · 16",
+            30752.97777700209,
+            54026.367457460154
+          ],
+          [
+            "Account · 64",
+            31025.90722908587,
+            54638.66548320808
+          ]
+        ]
+      }
+    </script>
+  </section>
+  <section id="probe-latency" data-viz-composition>
+    <h3>95th-percentile latency</h3>
+    <div data-viz-container></div>
+    <script type="application/json" data-viz-chart>
+      {
+        "id": "probe-latency",
+        "title": "95th-percentile latency",
+        "showHeader": false,
+        "height": 230,
+        "columns": [
+          "Workload",
+          "Current router",
+          "Cached files"
+        ],
+        "spec": {
+          "type": "horizontalBar",
+          "y": "Workload",
+          "x": [
+            "Current router",
+            "Cached files"
+          ],
+          "xLabel": "Milliseconds",
+          "showValues": true,
+          "showLegend": true,
+          "valueFormat": {
+            "style": "decimal",
+            "maximumFractionDigits": 2
+          }
+        },
+        "rows": [
+          [
+            "Fortunes · 16",
+            1.370333999999275,
+            0.8722920000000158
+          ],
+          [
+            "Fortunes · 64",
+            3.270249999994121,
+            2.231082999998762
+          ],
+          [
+            "Account · 16",
+            0.9409169999998994,
+            0.5109579999989364
+          ],
+          [
+            "Account · 64",
+            2.448374999999942,
+            1.686083000000508
+          ]
+        ]
+      }
+    </script>
+  </section>
+</div>
+<style>
+  #kiteframe-files-benchmark section { margin-top: 16px; }
+  #kiteframe-files-benchmark h3 { margin: 0 0 4px; }
+</style>
+<script type="module">
+  import { mountChart } from "https://persistent.oaistatic.com/plugins/visualize/charts/1.10.3/element.js";
+  const root = document.getElementById("kiteframe-files-benchmark");
+  for (const section of root.querySelectorAll("[data-viz-composition]")) {
+    const config = JSON.parse(section.querySelector("[data-viz-chart]").textContent);
+    mountChart(section.querySelector("[data-viz-container]"), config);
+  }
+</script>

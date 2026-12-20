@@ -1,0 +1,10 @@
+.k-card {
+  border: 1px solid #e2e6f0;
+  border-left: 4px solid var(--accent, #4f6df5);
+  border-radius: 8px;
+  padding: 0.75rem 1rem;
+  margin: 0.75rem 0;
+}
+
+.k-card h3 { margin: 0 0 0.35rem; }
+.k-card p { margin: 0; opacity: 0.85; }

@@ -1,0 +1,13 @@
+<nav class="k-breadcrumbs" k-bind:aria-label="label || 'Breadcrumb'">
+  <ol class="k-breadcrumbs-list">
+    <li class="k-breadcrumbs-item" k-for="(item, index) in items">
+      <span class="k-breadcrumbs-separator" k-if="index > 0" aria-hidden="true">/</span>
+      <span class="k-breadcrumbs-current" k-if="item.current" aria-current="page" k-text="item.label"></span>
+      <a class="k-breadcrumbs-link" k-if="!item.current" k-bind:href="item.url" k-text="item.label"></a>
+    </li>
+    <li class="k-breadcrumbs-item" k-if="current">
+      <span class="k-breadcrumbs-separator" k-if="items && items.length" aria-hidden="true">/</span>
+      <span class="k-breadcrumbs-current" aria-current="page" k-text="current"></span>
+    </li>
+  </ol>
+</nav>

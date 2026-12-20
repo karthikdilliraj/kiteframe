@@ -1,0 +1,289 @@
+<h1>Component library</h1>
+<p>Components are manifest-wrapped <strong>partials + islands</strong> — plain
+server-rendered HTML, never Web Components. A theme pulls in the ones it wants.</p>
+<pre><code>// components/button/index.js
+export default {
+  partial: 'button.html',                       // &lt;k-include name="button"&gt;
+  element: true,                                // ALSO &lt;k-button&gt; (or 'k-btn')
+  island: { name: 'k-button', file: 'island.js' }, // defineFine module
+  css: 'button.css',
+  props: { label: 'string', kind: ['primary', 'ghost'], 'size?': 'number' },
+};</code></pre>
+
+<h2>Two syntaxes, same result</h2>
+<pre><code>&lt;k-include name="button" k-with="{ label: 'Buy' }"&gt;&lt;/k-include&gt;
+&lt;k-button label="Buy" /&gt;
+&lt;k-button label="{ exprLabelsToo }" count="{n}" loud /&gt;  // {expr}, bare boolean</code></pre>
+
+<h2>Typed props</h2>
+<p><code>k-with</code> and element attributes are checked against <code>props</code>:
+types, enum lists, <code>key?</code> optionality. Mismatches are dev-time warnings,
+never render failures. Hidden fields ride in forms untouched.</p>
+
+<h2>Islands in components</h2>
+<pre><code>&lt;div k-hydrate="k-button" k-with="{ clicks }"&gt;
+  &lt;button k-on:click="bump()"&gt;Clicks: &lt;span k-text="clicks"&gt;&lt;/span&gt;&lt;/button&gt;
+&lt;/div&gt;
+// the component's island.js loads automatically, before the page entry</code></pre>
+
+<h2>Feedback: badge + alert</h2>
+<pre><code>&lt;k-badge label="New" tone="info"&gt;&lt;/k-badge&gt;
+&lt;k-badge label="Deprecated" tone="danger"&gt;&lt;/k-badge&gt;
+
+&lt;k-alert title="Saved" message="Your changes were written." tone="success"&gt;&lt;/k-alert&gt;
+&lt;k-alert message="That address looks wrong." live&gt;&lt;/k-alert&gt; // opt-in live region</code></pre>
+<p>Badge tones are <code>neutral</code>, <code>info</code>, <code>success</code>,
+<code>warning</code> and <code>danger</code> — monochrome border/fill weights,
+not hues. Alerts are deliberately quiet by default: static feedback carries no
+<code>role="alert"</code> or <code>aria-live</code>. Pass the boolean
+<code>live</code> prop only when the alert appears after the page has loaded.
+Both components escape badge labels and alert titles/messages through
+<code>k-text</code>.</p>
+
+<h2>Fields: k-field</h2>
+<pre><code>&lt;k-field id="email" label="Email" required
+         help="We only use this for receipts."
+         error="Enter an address like name@example.com."&gt;
+  &lt;input id="email" name="email" type="email" required
+         aria-describedby="email-help email-error"&gt;
+&lt;/k-field&gt;</code></pre>
+<p>The native control ships in the children slot, so <code>name</code>,
+<code>value</code>, validation and form submission stay ordinary HTML. The
+partial derives help/error IDs from <code>id</code> (<code>email-help</code>,
+<code>email-error</code>); wire them to the control with
+<code>aria-describedby</code> as shown. Set <code>required</code> on the control for native validation.</p>
+
+<h2>Form controls: k-input, k-textarea, k-select</h2>
+<pre><code>&lt;k-field id="email" label="Email" required
+         help="We only use this for receipts."
+         error="Enter an address like name@example.com."&gt;
+  &lt;k-input id="email" name="email" type="email"
+           value="ada@example.com" required
+           describedBy="email-help email-error"&gt;&lt;/k-input&gt;
+&lt;/k-field&gt;
+
+&lt;k-field id="notes" label="Notes"&gt;
+  &lt;k-textarea id="notes" name="notes" rows="{4}" placeholder="Optional"
+              describedBy="notes-help"&gt;&lt;/k-textarea&gt;
+&lt;/k-field&gt;
+
+&lt;k-field id="plan" label="Plan"&gt;
+  &lt;k-select id="plan" name="plan" value="pro"
+            options="{ [{ label: 'Free', value: 'free' },
+                        { label: 'Pro', value: 'pro' },
+                        { label: 'Legacy', value: 'legacy', disabled: true }] }"
+            describedBy="plan-help"&gt;&lt;/k-select&gt;
+&lt;/k-field&gt;</code></pre>
+<p>These three components render one native control and are designed to sit in
+an existing <code>k-field</code> children slot. The field keeps the visible
+label and derives <code>id-help</code>/<code>id-error</code>; pass those IDs to
+the control through <code>describedBy</code>, which becomes
+<code>aria-describedby</code>. The control props are deliberately small:
+<code>id</code>, <code>name</code>, <code>value</code>, <code>placeholder</code>,
+<code>required</code>, <code>disabled</code>, <code>invalid</code> and
+<code>describedBy</code>. <code>k-input</code> also takes a documented
+<code>type</code> (<code>text</code>, <code>email</code>, <code>password</code>,
+<code>search</code>, <code>url</code>, <code>tel</code>, <code>number</code> or
+<code>date</code>; <code>text</code> is the SSR default). <code>k-textarea</code>
+takes <code>rows</code> (default <code>3</code>) and escapes its initial
+<code>value</code> as text. <code>k-select</code> takes an
+<code>options</code> array of <code>{ label, value, disabled? }</code>; its
+optional <code>value</code> selects the matching option by string comparison,
+so numeric <code>0</code> and the empty string work, while an omitted value
+leaves the browser's normal first-option selection. Boolean props render a
+native boolean attribute only when true.</p>
+
+<h2>Checks and radios: k-checkbox, k-radio-group</h2>
+<pre><code>&lt;k-checkbox name="digest" value="weekly" label="Weekly digest" checked&gt;&lt;/k-checkbox&gt;
+
+&lt;k-radio-group name="billing" legend="Billing period" value="monthly" required
+               options="{ [{ label: 'Monthly', value: 'monthly' },
+                           { label: 'Yearly', value: 'yearly' },
+                           { label: 'Legacy', value: 'legacy', disabled: true }] }"&gt;
+&lt;/k-radio-group&gt;</code></pre>
+<p><code>k-checkbox</code> renders a native checkbox inside its own
+<code>&lt;label&gt;</code>, so the visible label is the click target and no
+external field wrapper is needed. It takes <code>name</code>,
+<code>label</code>, <code>value</code> (default <code>"on"</code>),
+<code>checked</code>, <code>required</code>, <code>disabled</code>,
+<code>invalid</code>, <code>describedBy</code> and an optional
+<code>id</code>. <code>k-radio-group</code> renders a native
+<code>&lt;fieldset&gt;</code>/<code>&lt;legend&gt;</code> and one labeled radio
+per option. Its required props are <code>name</code>, <code>legend</code> and
+<code>options</code>; optional <code>id</code>, <code>value</code>,
+<code>required</code>, <code>disabled</code>, <code>invalid</code> and
+<code>describedBy</code> complete the set. Every radio shares <code>name</code>,
+and <code>value</code> selects at most one option by string comparison
+(<code>0</code> and <code>''</code> included). Option and group
+<code>disabled</code> flags are native. Input IDs are derived from
+<code>id</code> (falling back to <code>name</code>) plus the option index, so
+they stay stable and unique across server renders. With <code>required</code>
+the browser enforces that one radio in the group is chosen.</p>
+
+<h2>Browser submission</h2>
+<p>None of these components add JavaScript, hidden fields or a validation
+layer. They are ordinary successful controls in the surrounding
+<code>&lt;form&gt;</code>: the browser serialises <code>name=value</code> pairs
+on submit, omits unchecked checkboxes, skips disabled controls and submits only
+the checked radio from a group. Use <code>method="get"</code> to inspect the
+result in the URL, or <code>method="post"</code> to send the same native
+payload to an action. Required, <code>type</code>, <code>rows</code> and
+option <code>disabled</code> are all handled by the browser.</p>
+
+<h2>Empty state + disclosure</h2>
+<pre><code>&lt;k-empty-state title="No saved searches"
+                message="Searches you keep will appear here."&gt;
+  &lt;a href="/items"&gt;Browse items&lt;/a&gt;                 // optional action slot
+&lt;/k-empty-state&gt;
+
+&lt;k-disclosure title="What is a partial?" open&gt;      // open = initial state
+  &lt;p&gt;A plain HTML template with a typed prop scope.&lt;/p&gt;
+&lt;/k-disclosure&gt;</code></pre>
+<p>Empty-state children render into the optional action slot. Disclosure is a
+native <code>&lt;details&gt;/&lt;summary&gt;</code> pair; the browser supplies
+keyboard and screen-reader behaviour, and <code>open</code> only sets the
+initial state.</p>
+
+<h2>Pagination: k-pagination</h2>
+<pre><code>&lt;k-pagination k-with="{ pages, prevUrl, nextUrl }"&gt;&lt;/k-pagination&gt;
+
+const pages = [
+  { label: '1', url: '/items?page=1' },
+  { label: '2', url: '/items?page=2', current: true },
+  { label: '3', url: '/items?page=3' },
+];
+const prevUrl = '/items?page=1';
+const nextUrl = '/items?page=3';   // omit at the last edge</code></pre>
+<p>URLs are always caller-provided. At the first page omit
+<code>prevUrl</code>; at the last omit <code>nextUrl</code> — those steps
+become inert labels rather than dead links. The current page is a non-link
+<code>&lt;span aria-current="page"&gt;</code>. All link text and hrefs are
+escaped/rendered by the component partial.</p>
+
+<h2>Breadcrumbs: k-breadcrumbs</h2>
+<pre><code>&lt;k-breadcrumbs k-with="{
+  label: 'You are here',
+  items: [
+    { label: 'Home', url: '/' },
+    { label: 'Items', url: '/items' },
+    { label: 'Current', current: true },
+  ]
+}"&gt;&lt;/k-breadcrumbs&gt;
+
+// or append the current page after the linked trail
+&lt;k-breadcrumbs k-with="{ items: trail, current: 'Current' }"&gt;&lt;/k-breadcrumbs&gt;</code></pre>
+<p><code>items</code> is a <code>{ label, url, current? }</code> array. The
+partial emits a labeled <code>&lt;nav&gt;</code> and an ordered list; the current
+crumb is a non-link <code>&lt;span aria-current="page"&gt;</code>. Every URL is
+caller-provided, and labels/hrefs are escaped by the partial.</p>
+
+<h2>Progress: k-progress</h2>
+<pre><code>&lt;k-progress label="Upload" value="{42}"&gt;&lt;/k-progress&gt;       // determinate
+&lt;k-progress label="Checks" k-with="{ value: 3, max: 5,
+                valueText: '3 of 5 checks' }"&gt;&lt;/k-progress&gt;
+&lt;k-progress label="Indexing"&gt;&lt;/k-progress&gt;                    // indeterminate</code></pre>
+<p>Omitting <code>value</code> produces the native indeterminate state;
+supplying it (including <code>0</code>) produces a determinate bar. The partial
+wraps <code>&lt;progress&gt;</code> in a <code>&lt;label&gt;</code> and keeps the
+percentage as readable fallback text. <code>valueText</code> replaces the
+percentage in the visible value and in <code>aria-valuetext</code>.</p>
+
+<h2>Tabs: k-tabs (progressive enhancement)</h2>
+<pre><code>&lt;k-tabs id="account-tabs" label="Account settings"&gt;
+  &lt;section&gt;
+    &lt;h2&gt;Profile&lt;/h2&gt;
+    &lt;p&gt;Panel content, in document order.&lt;/p&gt;
+  &lt;/section&gt;
+  &lt;section data-k-tab-label="Alerts"&gt;   // optional shorter tab label
+    &lt;h2&gt;Notification settings&lt;/h2&gt;
+    ...
+  &lt;/section&gt;
+&lt;/k-tabs&gt;
+
+&lt;script type="module" src="/components/tabs/tabs.js"&gt;&lt;/script&gt;</code></pre>
+<p>Every direct child of the rendered slot is a panel. With JavaScript off, all
+panels stay visible and keyboard users can tab through their content normally.
+The included module adds a <code>role="tablist"</code>, roving tabindex,
+<code>aria-selected</code>/<code>hidden</code> panel state, Arrow keys and
+Home/End. Panel labels come from each panel's heading (or
+<code>data-k-tab-label</code>), so callers do not repeat a separate label array.
+Instances are independent and keep stable IDs.</p>
+
+<h2>Dialog: k-dialog (progressive enhancement)</h2>
+<pre><code>&lt;k-dialog id="delete-search" title="Delete the saved search?"
+          trigger="Open dialog"&gt;
+  &lt;p&gt;Server-rendered content stays inside the dialog.&lt;/p&gt;
+  &lt;a href="/items/1"&gt;Related item&lt;/a&gt;
+&lt;/k-dialog&gt;
+
+&lt;script type="module" src="/components/dialog/dialog.js"&gt;&lt;/script&gt;</code></pre>
+<p>SSR renders an open native <code>&lt;dialog&gt;</code>, so the content is
+visible and usable inline without JavaScript. The module closes that inline
+fallback, reveals the trigger and calls <code>showModal()</code> on the same
+node; the close control calls <code>close()</code>. The title supplies the
+accessible name via <code>aria-labelledby</code>, Escape and focus trapping are
+native, and focus returns to the trigger when the dialog closes. Do not add a
+custom focus trap.</p>
+<p>Include the module tags explicitly on pages that use these enhanced
+components. In server mode <code>/components/…</code> assets are served
+directly; <code>kiteframe export</code> bundles the referenced modules and
+rewrites the URLs like any other page asset.</p>
+
+<h2>Card: k-card</h2>
+<pre><code>&lt;k-card title="Invoice summary" body="Rendered from the page scope."&gt;
+  &lt;k-table caption="Open invoices"&gt;…&lt;/k-table&gt;
+  &lt;k-skeleton shape="text" width="35%"&gt;&lt;/k-skeleton&gt;
+&lt;/k-card&gt;</code></pre>
+<p><code>k-card</code> keeps its two typed props, <code>title</code> and
+<code>body</code>. Child content renders into its <code>children</code> slot in the
+page's scope first, so nested components such as <code>k-table</code> and
+<code>k-skeleton</code> compose there without extra wrappers; the existing
+<code>&lt;section class="k-card"&gt;</code> markup is unchanged.</p>
+
+<h2>Table: k-table</h2>
+<pre><code>&lt;k-table caption="Quarterly revenue" label="Quarterly revenue — scrollable"&gt;
+  &lt;thead&gt;
+    &lt;tr&gt;&lt;th scope="col"&gt;Region&lt;/th&gt;&lt;th scope="col"&gt;Q1&lt;/th&gt;&lt;/tr&gt;
+  &lt;/thead&gt;
+  &lt;tbody&gt;
+    &lt;tr k-for="row in rows"&gt;
+      &lt;th scope="row" k-text="row.region"&gt;&lt;/th&gt;
+      &lt;td k-text="row.q1"&gt;&lt;/td&gt;
+    &lt;/tr&gt;
+  &lt;/tbody&gt;
+&lt;/k-table&gt;</code></pre>
+<p>The component owns the native <code>&lt;table&gt;</code>, an escaped
+<code>&lt;caption&gt;</code> (the required <code>caption</code> prop), and a
+focusable <code>role="region"</code> wrapper that scrolls horizontally. Everything
+else — <code>&lt;thead&gt;/&lt;tbody&gt;/&lt;tfoot&gt;</code>, rows and
+<code>th scope</code> — arrives through the children slot unchanged, so native
+table semantics and caller-authored headers are preserved. <code>label</code>
+names the scroll region and defaults to the caption. No sorting, paging or client
+data-grid behaviour is included; render caller-owned rows from loader data with
+<code>k-for</code>/<code>k-text</code>.</p>
+
+<h2>Skeleton: k-skeleton</h2>
+<pre><code>&lt;k-skeleton shape="text"&gt;&lt;/k-skeleton&gt;
+&lt;k-skeleton shape="text" size="sm" width="40%"&gt;&lt;/k-skeleton&gt;
+&lt;k-skeleton shape="block" size="lg"&gt;&lt;/k-skeleton&gt;
+&lt;k-skeleton shape="circle" size="sm"&gt;&lt;/k-skeleton&gt;</code></pre>
+<p>Shapes are <code>text</code> (default), <code>block</code> and <code>circle</code>;
+sizes are <code>sm</code>, <code>md</code> (default) and <code>lg</code>. Optional
+<code>width</code>/<code>height</code> accept CSS lengths (for example
+<code>"40%"</code> or <code>"3rem"</code>) and render as inline styles. Skeletons
+are purely decorative: <code>aria-hidden="true"</code>, no focusable descendants
+and no live announcements. Any pulse is disabled under
+<code>prefers-reduced-motion</code>. Showing or replacing them is caller-controlled:
+the server renders whatever the loader/page decides, and the component never hides
+itself.</p>
+<p>To announce loading, place the skeleton inside a region you already label and
+mark busy yourself, keeping the decorative placeholder out of the announcement:</p>
+<pre><code>&lt;section role="region" aria-busy="true" aria-labelledby="invoices-heading"&gt;
+  &lt;h2 id="invoices-heading"&gt;Loading invoices&lt;/h2&gt;
+  &lt;k-skeleton shape="block"&gt;&lt;/k-skeleton&gt;
+&lt;/section&gt;</code></pre>
+<p>Do not add <code>aria-live</code> to a decorative skeleton or wrap it in a false
+<code>role="status"</code>; update <code>aria-busy</code> only while the caller's
+data is actually pending.</p>
+
+<p><a href="/auth-security">Next: auth &amp; security →</a></p>

@@ -1,0 +1,148 @@
+{
+  "name": "kiteframe",
+  "version": "0.1.0",
+  "description": "Tiny directive-based SSR engine + full-stack framework: file routing, loaders/actions, nested layouts, hydration islands, theme plugins, component library, sessions, CSRF, security hardening. Bun-only, zero dependencies.",
+  "type": "module",
+  "main": "src/index.js",
+  "types": "types/index.d.ts",
+  "bin": {
+    "kiteframe": "./framework/cli.js"
+  },
+  "exports": {
+    ".": {
+      "types": "./types/index.d.ts",
+      "default": "./src/index.js"
+    },
+    "./fine": {
+      "types": "./types/fine.d.ts",
+      "default": "./public/fine.js"
+    },
+    "./react": {
+      "types": "./types/framework/react.d.ts",
+      "default": "./framework/react.js"
+    },
+    "./react/client": {
+      "types": "./types/framework/react-client.d.ts",
+      "default": "./framework/react-client.js"
+    },
+    "./framework/actions": {
+      "types": "./types/framework/actions.d.ts",
+      "default": "./framework/actions.js"
+    },
+    "./framework/router": {
+      "types": "./types/framework/router.d.ts",
+      "default": "./framework/router.js"
+    },
+    "./framework/server": {
+      "types": "./types/framework/server.d.ts",
+      "default": "./framework/server.js"
+    },
+    "./framework/export": {
+      "types": "./types/framework/export.d.ts",
+      "default": "./framework/export.js"
+    },
+    "./framework/auth": {
+      "types": "./types/framework/auth.d.ts",
+      "default": "./framework/auth.js"
+    },
+    "./framework/csrf": {
+      "types": "./types/framework/csrf.d.ts",
+      "default": "./framework/csrf.js"
+    },
+    "./framework/security": {
+      "types": "./types/framework/security.d.ts",
+      "default": "./framework/security.js"
+    },
+    "./framework/ws": {
+      "types": "./types/framework/ws.d.ts",
+      "default": "./framework/ws.js"
+    },
+    "./framework/plugins/better-auth": {
+      "types": "./types/framework/plugins/better-auth.d.ts",
+      "default": "./framework/plugins/better-auth.js"
+    },
+    "./framework/plugins/kite-auth": {
+      "types": "./types/framework/plugins/kite-auth.d.ts",
+      "default": "./framework/plugins/kite-auth.js"
+    },
+    "./framework/plugins/etag": {
+      "types": "./types/framework/plugins/etag.d.ts",
+      "default": "./framework/plugins/etag.js"
+    },
+    "./framework/plugins/request-id": {
+      "types": "./types/framework/plugins/request-id.d.ts",
+      "default": "./framework/plugins/request-id.js"
+    },
+    "./framework/database/sqlite": {
+      "types": "./types/framework/database/sqlite.d.ts",
+      "default": "./framework/database/sqlite.js"
+    },
+    "./framework/database/postgres": {
+      "types": "./types/framework/database/postgres.d.ts",
+      "default": "./framework/database/postgres.js"
+    },
+    "./framework/database/mongo": {
+      "types": "./types/framework/database/mongo.d.ts",
+      "default": "./framework/database/mongo.js"
+    },
+    "./framework/database/schema": {
+      "types": "./types/framework/database/schema.d.ts",
+      "default": "./framework/database/schema.js"
+    },
+    "./framework/plugins/database": {
+      "types": "./types/framework/plugins/database.d.ts",
+      "default": "./framework/plugins/database.js"
+    },
+    "./framework/plugins/search": {
+      "types": "./types/framework/plugins/search.d.ts",
+      "default": "./framework/plugins/search.js"
+    },
+    "./framework/search/meilisearch": {
+      "types": "./types/framework/search/meilisearch.d.ts",
+      "default": "./framework/search/meilisearch.js"
+    },
+    "./framework/search/typesense": {
+      "types": "./types/framework/search/typesense.d.ts",
+      "default": "./framework/search/typesense.js"
+    },
+    "./framework/search/elasticsearch": {
+      "types": "./types/framework/search/elasticsearch.d.ts",
+      "default": "./framework/search/elasticsearch.js"
+    },
+    "./framework/plugins/compress": {
+      "types": "./types/framework/plugins/compress.d.ts",
+      "default": "./framework/plugins/compress.js"
+    }
+  },
+  "files": [
+    "src",
+    "!src/server.js",
+    "framework",
+    "types",
+    "public/fine.js",
+    "README.md"
+  ],
+  "scripts": {
+    "start": "bun src/server.js",
+    "dev": "bun --watch src/server.js",
+    "test": "bun test",
+    "bench": "bun bench/bench.js",
+    "bench:heavy": "bun bench/heavy.mjs",
+    "bench:kit": "bun bench/kit.js",
+    "app": "bun app/start.js",
+    "app:dev": "bun app/start.js --dev",
+    "docs": "bun docs/start.js",
+    "docs:build": "bun framework/cli.js export --root docs --out docs/dist",
+    "scaffold": "bun framework/cli.js new",
+    "docs:search:index": "bun docs/index-search.js"
+  },
+  "engines": {
+    "bun": ">=1.3.0"
+  },
+  "packageManager": "bun@1.4.5",
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
+  "license": "MIT"
+}

@@ -1,0 +1,111 @@
+<div id="kiteframe-sql-table-optimized">
+  <p class="text-small text-muted">13 rows · Same SQLite query and equivalent HTML · Median of three local HTTP rounds</p>
+  <section id="sql-table-throughput" data-viz-composition>
+    <h3>Fortunes throughput</h3>
+    <div data-viz-container></div>
+    <script type="application/json" data-viz-chart>
+      {
+        "id": "sql-table-throughput-optimized",
+        "title": "Fortunes throughput",
+        "height": 210,
+        "showHeader": false,
+        "columns": [
+          "Load",
+          "Previous Kiteframe",
+          "Kiteframe",
+          "Hono"
+        ],
+        "spec": {
+          "type": "horizontalBar",
+          "y": "Load",
+          "x": [
+            "Previous Kiteframe",
+            "Kiteframe",
+            "Hono"
+          ],
+          "xLabel": "Requests per second",
+          "showValues": true,
+          "showLegend": true,
+          "valueFormat": {
+            "style": "decimal",
+            "maximumFractionDigits": 0
+          }
+        },
+        "rows": [
+          [
+            "16 clients",
+            33342.591443452315,
+            37265.353427268295,
+            38546.54267394095
+          ],
+          [
+            "64 clients",
+            33619.84826388237,
+            37550.6733841788,
+            38751.603115378835
+          ]
+        ]
+      }
+    </script>
+  </section>
+  <section id="sql-table-latency" data-viz-composition>
+    <h3>Fortunes p95 latency</h3>
+    <div data-viz-container></div>
+    <script type="application/json" data-viz-chart>
+      {
+        "id": "sql-table-latency-optimized",
+        "title": "Fortunes p95 latency",
+        "height": 210,
+        "showHeader": false,
+        "columns": [
+          "Load",
+          "Previous Kiteframe",
+          "Kiteframe",
+          "Hono"
+        ],
+        "spec": {
+          "type": "horizontalBar",
+          "y": "Load",
+          "x": [
+            "Previous Kiteframe",
+            "Kiteframe",
+            "Hono"
+          ],
+          "xLabel": "Milliseconds",
+          "showValues": true,
+          "showLegend": true,
+          "valueFormat": {
+            "style": "decimal",
+            "maximumFractionDigits": 2
+          }
+        },
+        "rows": [
+          [
+            "16 clients",
+            0.8586660000000848,
+            0.7619169999998121,
+            0.7347919999992882
+          ],
+          [
+            "64 clients",
+            2.1655830000017886,
+            2.0131249999976717,
+            1.8312910000022384
+          ]
+        ]
+      }
+    </script>
+  </section>
+</div>
+<style>
+  #kiteframe-sql-table-optimized section { margin-top: 16px; }
+  #kiteframe-sql-table-optimized h3 { margin: 0 0 4px; }
+</style>
+<script type="module">
+  import { mountChart } from "https://persistent.oaistatic.com/plugins/visualize/charts/1.10.3/element.js";
+  const root = document.getElementById("kiteframe-sql-table-optimized");
+  for (const section of root.querySelectorAll("[data-viz-composition]")) {
+    const config = JSON.parse(section.querySelector("[data-viz-chart]").textContent);
+    mountChart(section.querySelector("[data-viz-container]"), config);
+  }
+</script>

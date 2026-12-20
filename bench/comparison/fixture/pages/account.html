@@ -1,0 +1,1 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Account</title></head><body><h1 k-text="user.name"></h1><p k-text="user.digest ? 'Digest on' : 'Digest off'"></p><form method="post" action="/account"><input type="hidden" name="_csrf" k-bind:value="csrfToken"><button type="submit" name="intent" value="toggle">Toggle digest</button></form></body></html>

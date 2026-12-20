@@ -1,0 +1,19 @@
+<h1>Export <span class="tag">framework/export.js</span></h1>
+<dl>
+<dt><code>exportApp({ root, out?, base?, i18n? })</code> → report</dt><dd>pre-render every eligible route through the real router and write client assets to
+<code>out</code> (default <code>dist</code>). Report: <code>{ pages, assets, skipped, out }</code>.</dd>
+</dl>
+
+<h2>Rules</h2>
+<ul>
+<li><strong>Renders</strong> the default-locale page unprefixed plus every other locale
+under its prefix; dynamic segments from <code>*.page.js</code> <code>export: [...]</code>.</li>
+<li><strong>Skips</strong> (with a reason) pages with <code>auth</code>/<code>guest</code>
+guards or actions — they need a live session/server.</li>
+<li>Copies <code>public/</code>, <code>themes/</code> and <code>components/</code>.
+Bundles client modules referenced by exported pages with a shared Fine runtime.</li>
+<li><strong>Rewrites</strong> absolute URLs under <code>base</code> for subpath hosting.</li>
+<li>Loaders run with an empty ctx — the anonymous truth.</li>
+</ul>
+
+<p>The CLI wraps it: <code>kiteframe export --root . --out dist --base /site</code>.</p>

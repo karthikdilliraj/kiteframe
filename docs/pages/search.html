@@ -1,0 +1,29 @@
+<h1>Search</h1>
+<p>Search the public Kiteframe documentation. This page is server-rendered with a
+plain GET form, so it works without client JavaScript. Results come from the
+opt-in server-side search adapter; the browser never receives credentials.</p>
+
+<form class="docs-search" role="search" method="get" action="/search">
+  <label class="search-label" for="docs-search-q">Search terms</label>
+  <div class="search-controls">
+    <input id="docs-search-q" name="q" type="search" maxlength="256" autocomplete="off"
+      placeholder="loaders, CSRF, static export…" k-bind:value="q"
+      k-bind:disabled="state === 'unconfigured'">
+    <button type="submit" k-bind:disabled="state === 'unconfigured'">Search</button>
+  </div>
+</form>
+
+<p class="search-status" k-if="state === 'unconfigured'">Search is not configured in this build.
+This static page was rendered without a search service or credentials. See
+<a href="/plugins#search">the search plugin setup</a> to enable live docs search on a server.</p>
+<p class="search-status" k-if="state === 'idle'">Enter a term above to search the documentation pages.</p>
+<p class="search-status" k-if="state === 'empty'">No documentation pages matched “<span k-text="q"></span>”.</p>
+<p class="search-status" k-if="state === 'error'" k-text="message"></p>
+<p class="search-status" k-if="state === 'results'" k-text="summary"></p>
+
+<ol class="search-results" k-if="state === 'results'">
+  <li class="search-result" k-for="hit in hits">
+    <a k-bind:href="hit.url" k-text="hit.title"></a>
+    <p k-text="hit.snippet"></p>
+  </li>
+</ol>

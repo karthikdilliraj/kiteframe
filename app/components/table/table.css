@@ -1,0 +1,64 @@
+/* Native table in a horizontal scroll region. The wrapper is focusable so
+   keyboard users can scroll it; the table keeps the caller's sections, header
+   cells and scope attributes. Monochrome rules only — no sticky/scroll JS. */
+.k-table-scroll {
+  max-width: 100%;
+  margin: 0.9rem 0;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  -webkit-overflow-scrolling: touch;
+  border-radius: 8px;
+}
+
+.k-table-scroll:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+
+.k-table {
+  width: 100%;
+  min-width: max-content;
+  border-collapse: collapse;
+  color: var(--ink, #1c2333);
+  font: inherit;
+  line-height: 1.45;
+}
+
+.k-table-caption {
+  caption-side: top;
+  padding: 0.35rem 0.6rem 0.55rem;
+  text-align: left;
+  font-weight: 600;
+  color: var(--ink, #1c2333);
+}
+
+.k-table th,
+.k-table td {
+  padding: 0.45rem 0.6rem;
+  border-bottom: 1px solid var(--border, #e3e6ef);
+  text-align: left;
+  vertical-align: top;
+}
+
+.k-table thead th {
+  border-bottom-width: 2px;
+  font-weight: 700;
+}
+
+.k-table tbody th[scope="row"] {
+  font-weight: 600;
+}
+
+.k-table tfoot td,
+.k-table tfoot th {
+  border-bottom: none;
+  border-top: 2px solid var(--border, #e3e6ef);
+  font-weight: 600;
+}
+
+.k-table [data-numeric],
+.k-table .k-table-numeric {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}

@@ -1,0 +1,142 @@
+<h1>Concepts</h1>
+
+<h2>File-based routing</h2>
+<p>Every <code>pages/**/*.html</code> is a route. <code>index.html</code> → <code>/</code>,
+nested directories nest paths, <code>[id]</code> segments are params.</p>
+<pre><code>pages/index.html          → /
+pages/todos.html          → /todos
+pages/items/[id].html     → /items/42        (params: { id: "42" })</code></pre>
+
+<h2>Loaders: how pages get data</h2>
+<pre><code>// pages/items/[id].loader.js
+export const loader = ({ params, query, ctx, locale }) =&gt;
+  params.id === '7' ? { name: 'seven' } : null;   // null → 404 page</code></pre>
+<p>Loaders also see <code>ctx.user</code> / <code>ctx.session</code> (auth) and
+<code>ctx.locale</code> (i18n), and whatever your middleware attached — the database, a
+hub, anything.</p>
+
+<h2>Actions: how pages change</h2>
+<pre><code>// pages/todos.action.js — POST-only, CSRF-gated, 303 after (PRG)
+import { fail } from 'kiteframe/framework/actions';
+
+export const action = ({ form, ctx, locale }) =&gt; {
+  if (!form.get('title')?.trim()) {
+    return fail(422, { errors: { title: 'required' }, values: { title: form.get('title') } });
+  }
+  addTodo(ctx.user.id, form.get('title'));
+  return '/todos';
+};</code></pre>
+
+<h2>Islands calling the server</h2>
+<p>A client island can invoke a server method by <code>fetch</code>ing the route's action —
+the action returns any <code>Response</code>, so a JSON body turns it into an RPC endpoint.
+CSRF applies like every action: send <code>x-kite-csrf</code> (the token is already in the
+island's payload).</p>
+<pre><code>// pages/rpc.action.js — the "server method"
+export const action = ({ form }) =&gt;
+  new Response(JSON.stringify({ reply: 'Hello, ' + form.get('name').toUpperCase() + '!' }),
+    { headers: { 'content-type': 'application/json' } });
+
+// pages/rpc.islands.js — the client side
+defineFine('rpc', {
+  init(state) {
+    return { async call() {
+      const res = await fetch('/rpc', {
+        method: 'POST',
+        headers: { 'x-kite-csrf': state.csrfToken ?? '' },
+        body: new URLSearchParams({ name: state.name }),
+      });
+      const data = await res.json();
+      state.reply = data.reply;         // reactive → DOM updates, no reload
+    } };
+  },
+});</code></pre>
+
+<h2>Nested layouts</h2>
+<p><code>_layout.html</code> chain innermost-first: page-dir → parents → <code>pages/_layout.html</code>
+→ theme layout. The page renders into <code>children</code> via <code>k-html</code>.</p>
+<pre><code>&lt;main k-html="children"&gt;&lt;/main&gt;</code></pre>
+
+<h2>Hydration islands</h2>
+<p><code>k-hydrate="name"</code> marks a region: SSR renders it, a payload ships, and the
+fine reactive runtime re-renders on state changes. Each island uses its own
+server scope. Use <code>k-with</code> to pass initial state to the browser.</p>
+<pre><code>&lt;div k-hydrate="counter" k-with="{ count }"&gt;
+  &lt;button k-on:click="inc()"&gt;+&lt;/button&gt;
+  &lt;span k-text="count"&gt;&lt;/span&gt;
+&lt;/div&gt;
+// pages/index.islands.js (auto-injected)
+defineFine('counter', { init(state) { return { inc() { state.count++; } }; } });
+bootFine();</code></pre>
+
+<h2 id="react-islands">React islands (opt-in)</h2>
+<p>React support is a small opt-in adapter, not a framework dependency. Install
+<code>react</code> and <code>react-dom</code> in your app (Kiteframe itself stays
+dependency-free), register the server components in <code>plugins/react.js</code>,
+and add <code>k-react="Name"</code> where you want a React island. Pages without a
+React island load no page entry and no React bytes; <code>fine.js</code> and native
+<code>k-hydrate</code> islands are unchanged.</p>
+<pre><code>bun add react react-dom
+bun add -d @types/react @types/react-dom   # only needed for TSX type-checking</code></pre>
+<p><code>components/Counter.tsx</code> — a real TSX component (hooks work):</p>
+<pre><code>import { useId, useState } from 'react';
+
+export function Counter({ initial, label }: { initial: number; label: string }) {
+  const [count, setCount] = useState(initial);
+  const labelId = useId();
+  return (
+    &lt;section aria-labelledby={labelId}&gt;
+      &lt;h2 id={labelId}&gt;{label}&lt;/h2&gt;
+      &lt;output&gt;{count}&lt;/output&gt;
+      &lt;button type="button" onClick={() =&gt; setCount((n) =&gt; n + 1)}&gt;+&lt;/button&gt;
+    &lt;/section&gt;
+  );
+}</code></pre>
+<p><code>plugins/react.js</code> — auto-discovered by both the live router and static
+export:</p>
+<pre><code>import { reactIslands } from 'kiteframe/react';
+import { Counter } from '../components/Counter.tsx';
+
+export default reactIslands({ components: { Counter } });</code></pre>
+<p><code>pages/index.html</code> + loader. <code>k-with</code> is the explicit JSON
+props object; the template scope, loader result and request <code>ctx</code> are never
+serialized into the payload. Use <code>k-react-client</code> for a client-only
+<code>createRoot</code> mount.</p>
+<pre><code>&lt;div k-react="Counter" k-with="{ initial, label: 'Server counter' }"&gt;&lt;/div&gt;
+&lt;div k-react="Counter" k-react-client k-with="{ initial: 10, label: 'Client only' }"&gt;&lt;/div&gt;
+
+// pages/index.loader.js
+export const loader = () =&gt; ({ initial: 3 });</code></pre>
+<p><code>pages/index.islands.js</code> — the page entry is injected for React islands
+too:</p>
+<pre><code>import { bootFine, defineFine } from 'kiteframe/fine';
+import { bootReact, defineReactIsland } from 'kiteframe/react/client';
+import { Counter } from '../components/Counter.tsx';
+
+defineReactIsland('Counter', Counter);
+defineFine('other', { /* ... */ });
+bootFine();
+bootReact();</code></pre>
+<p><strong>Live serving.</strong> Client entries may import TSX and bare packages.
+Pass <code>clientBundle: true</code> to <code>start()</code>; the server bundles
+requested <code>pages/**/*.islands.js</code> in memory (cached per source change), so
+there is no separate build command:</p>
+<pre><code>// start.js
+import { start } from 'kiteframe/framework/server';
+start({ root: import.meta.dir, clientBundle: true });</code></pre>
+<p><strong>Static export.</strong> Export uses the same plugin discovery and bundles
+each page entry plus app-installed React automatically, including under a nonroot base
+path:</p>
+<pre><code>kiteframe export --root . --out dist --base /site
+# writes /site/index.html, /site/pages/index.islands.js, /site/_kite/…</code></pre>
+<p><strong>Limits.</strong> <code>k-react</code> renders server HTML with
+<code>renderToString</code> + <code>hydrateRoot</code> (or client-only
+<code>createRoot</code>); it is not RSC, streaming SSR or whole-page React routing.
+Each island owns only its own <code>&lt;div data-kite-react&gt;</code> mount node (static
+attributes are copied), gets a stable unique identifier prefix for <code>useId()</code>,
+and is mounted once even if <code>bootReact()</code> runs twice. <code>k-react</code>
+cannot be nested inside a <code>k-hydrate</code> island, and React props must be plain
+JSON (no functions, Dates, Maps, BigInts, <code>undefined</code> or cycles). The runnable
+example is <code>examples/react-islands/</code>.</p>
+
+<p><a href="/themes">Next: themes →</a></p>

@@ -1,0 +1,12 @@
+.k-button {
+  padding: 0.45rem 1rem;
+  border-radius: 6px;
+  border: 1px solid var(--accent, #4f6df5);
+  background: var(--accent, #4f6df5);
+  color: #fff;
+  font-weight: 600;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.k-button:hover { filter: brightness(1.1); }

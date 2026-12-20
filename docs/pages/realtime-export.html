@@ -1,0 +1,38 @@
+<h1>Realtime, i18n &amp; static export</h1>
+
+<h2>WebSockets</h2>
+<pre><code>const live = hub();   // kiteframe/framework/ws — per-identity pub/sub
+start({
+  middleware: [async () =&gt; ({ hub: live })],        // actions read ctx.hub
+  websocket: {
+    path: '/live',
+    identify: (req) =&gt; ({ userId: verify(getCookie(req), SECRET)?.sub }),
+    open(ws) { live.add(ws, ws.data?.userId); },
+    close(ws) { live.remove(ws); },
+  },
+});
+// after a mutation: hub.sendTo(user.id, { type: 'todos', todos: fresh })</code></pre>
+<p>Islands subscribe and update reactive state — other tabs/devices re-render without
+navigation. Per-identity routing keeps rows private.</p>
+
+<h2>i18n by URL prefix</h2>
+<pre><code>i18n: {
+  locales: ['en', 'de'], defaultLocale: 'en',
+  messages: { en: { title: 'Hello' }, de: { title: 'Hallo' } },
+}
+// /todos → en, /de/todos → de — locale in ctx + loader args,
+// templates: k-text="i18n.messages.title"</code></pre>
+
+<h2>Static export</h2>
+<pre><code>kiteframe export --root . --out dist --base /site
+// renders pages through the real pipeline (themes, islands, cache),
+// copies assets, bundles client modules, skips guarded/action pages with reasons,
+// enumerates locales and page-meta export lists</code></pre>
+<blockquote>This site you are reading is the proof: <code>docs/</code> is a Kiteframe app,
+exported with zero server behind it.</blockquote>
+
+<h2>Shared stores for many instances</h2>
+<pre><code>rateLimit({ store: redisBackedStore })        // shared throttle budgets
+createRouter({ cacheStore: { get, set, clear } })  // shared page cache</code></pre>
+
+<p><a href="/">← Back to the overview</a></p>

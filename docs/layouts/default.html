@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <script src="/public/theme.js"></script>
+  <link rel="stylesheet" href="/public/style.css">
+  <script src="/public/menu.js" defer></script>
+  <title k-text="title">Kiteframe</title>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="/"><span class="brand-mark" aria-hidden="true"></span>Kiteframe</a>
+      <div class="header-actions">
+        <button class="theme-toggle" type="button" hidden>
+          <span class="theme-moon" aria-hidden="true">☾</span>
+          <span class="theme-sun" aria-hidden="true">☀</span>
+        </button>
+        <button class="menu-trigger" type="button" aria-label="Open documentation menu" aria-haspopup="dialog" aria-controls="menu-drawer" hidden>
+          <span aria-hidden="true">☰</span>
+        </button>
+      </div>
+    </div>
+  </header>
+  <div class="layout">
+    <aside class="docs-sidebar">
+      <k-include name="nav"></k-include>
+    </aside>
+    <details class="menu-fallback" id="menu-fallback">
+      <summary><span aria-hidden="true">☰</span> Documentation menu</summary>
+      <k-include name="nav"></k-include>
+    </details>
+    <article>
+      <main k-html="children"></main>
+    </article>
+  </div>
+  <dialog class="menu-drawer" id="menu-drawer" aria-labelledby="menu-title">
+    <div class="menu-panel">
+      <div class="menu-heading">
+        <strong id="menu-title">Documentation</strong>
+        <form method="dialog">
+          <button class="menu-close" type="submit" aria-label="Close documentation menu" autofocus>×</button>
+        </form>
+      </div>
+      <div class="menu-nav-slot"></div>
+    </div>
+  </dialog>
+</body>
+</html>

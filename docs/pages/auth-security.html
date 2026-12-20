@@ -1,0 +1,37 @@
+<h1>Auth &amp; security</h1>
+
+<h2>Sessions + guards</h2>
+<pre><code>// *.page.js
+export default { auth: true };                      // any session
+export default { auth: ['admin'] };                 // role list
+export default { auth: 'todos:write' };             // permission
+export default { auth: { any: ['a', 'b'] } };       // or { all: [...] }
+export default { auth: ({ user }) =&gt; user.plan === 'pro' };  // predicate
+export default { guest: true };                     // must be anonymous</code></pre>
+<p>Guards fire <strong>before</strong> loaders and actions (303 redirects), so a blocked POST
+never mutates. <code>ctx.session</code>/<code>ctx.user</code> are everywhere: middleware,
+loaders, actions, theme <code>head()</code> — and <code>user</code> is injected into page
+data for templates, unspoofable.</p>
+
+<h2>Sessions + CSRF, opinion-free</h2>
+<pre><code>import { kiteAuth } from 'kiteframe/framework/plugins/kite-auth';
+import { betterAuth } from 'kiteframe/framework/plugins/better-auth';
+
+plugins: [kiteAuth({ secret, getUser })]     // ours: signed stateless cookies
+plugins: [betterAuth(auth)]                  // theirs: DB sessions, OAuth…
+// same ctx contract, same guards, same CSRF — swap providers in one line</code></pre>
+
+<pre><code>&lt;form method="post" action="/todos/add"&gt;
+  &lt;input type="hidden" name="_csrf" k-bind:value="csrfToken"&gt;
+&lt;/form&gt;
+// the router 403s any POST whose token doesn't match the live session</code></pre>
+
+<h2>Hardening</h2>
+<ul>
+<li><code>security: {}</code> — safe default headers per page + per-page overrides</li>
+<li><code>rateLimit({ max })</code> — fixed-window middleware, shared-store ready</li>
+<li><code>safeRedirect(next)</code> — open-redirect proof <code>next</code> handling</li>
+<li><code>srcdoc</code>: ETags + <code>must-revalidate</code>, gzip with <code>Vary</code>, TTL page cache keyed per user via ctx</li>
+</ul>
+
+<p><a href="/realtime-export">Next: realtime &amp; export →</a></p>

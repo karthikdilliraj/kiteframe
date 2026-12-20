@@ -1,0 +1,25 @@
+/* Native details/summary; only presentation is added. The default marker is
+   kept so the control reads as a disclosure without custom scripts. */
+.k-disclosure {
+  border: 1px solid var(--border, #e3e6ef);
+  border-radius: 8px;
+  margin: 0.75rem 0;
+  color: var(--ink, #1c2333);
+  background: transparent;
+}
+
+.k-disclosure-summary {
+  cursor: pointer;
+  padding: 0.6rem 0.9rem;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.k-disclosure-summary:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -2px;
+}
+
+.k-disclosure[open] .k-disclosure-summary { border-bottom: 1px solid var(--border, #e3e6ef); }
+
+.k-disclosure-body { padding: 0.75rem 0.9rem; }

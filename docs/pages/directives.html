@@ -1,0 +1,51 @@
+<h1>Directives reference</h1>
+<p>Directives are attributes on plain HTML, evaluated against the page's data (the loader
+result + injected <code>user</code>, <code>csrfToken</code>, <code>locale</code>,
+<code>i18n</code>). There is <strong>no text interpolation</strong> — expressions live in
+<code>k-*</code> attributes; plain attribute values are literal strings. Escaping is
+automatic everywhere except <code>k-html</code> and <code>k-slot</code>, which are trusted content only.</p>
+
+<h2>Structure</h2>
+<table>
+<tr><th>Directive</th><th>Does</th></tr>
+<tr><td><code>k-data="expr"</code></td><td>evaluate an object expression, open a child scope for this element and its descendants (props pattern)</td></tr>
+<tr><td><code>k-for="item in list"</code></td><td>clone the element per item — arrays <em>or</em> objects; <code>(item, index) in list</code> for indexes; <code>$parent</code> reaches outward</td></tr>
+<tr><td><code>k-if="expr"</code></td><td>drop the element entirely when falsy</td></tr>
+<tr><td><code>k-hydrate="name"</code></td><td>Hydration island. Add <code>k-with="{ count }"</code> to choose its initial browser state. Islands cannot nest.</td></tr>
+<tr><td><code>k-react="Name"</code></td><td>Opt-in React island (requires <code>reactIslands()</code> plugin): SSR with <code>renderToString</code>, hydrate with <code>hydrateRoot</code>. Add <code>k-with="{ props }"</code> for explicit JSON props and <code>k-react-client</code> for a client-only <code>createRoot</code> mount. Cannot nest inside <code>k-hydrate</code>.</td></tr>
+<tr><td><code>k-defer="name"</code></td><td>render this subtree in a worker, off the main event loop</td></tr>
+<tr><td><code>k-include</code> + <code>k-with</code></td><td><code>&lt;k-include name="nav" k-with="{...}"&gt;</code> — theme/component partial with a child scope</td></tr>
+</table>
+
+<h2>Content &amp; attributes</h2>
+<table>
+<tr><th>Directive</th><th>Does</th></tr>
+<tr><td><code>k-text="expr"</code></td><td>replace children with the <strong>escaped</strong> string</td></tr>
+<tr><td><code>k-html="expr"</code></td><td>replace children with raw parsed HTML — trusted content only</td></tr>
+<tr><td><code>k-slot="expr"</code></td><td>Replace the element with trusted HTML during server rendering. Use it for section slots inside a <code>&lt;table&gt;</code>.</td></tr>
+<tr><td><code>k-bind:name="expr"</code></td><td>set attribute — <code>false/null/undefined</code> removes it, <code>true</code> renders boolean</td></tr>
+<tr><td><code>k-show="expr"</code></td><td>merge <code>display:none</code> into style when falsy</td></tr>
+<tr><td><code>k-class="{ a: 1, b: 0 }"</code></td><td>merge truthy keys into <code>class</code> (alongside any literal classes)</td></tr>
+<tr><td><code>k-model="expr"</code></td><td>two-way binding on inputs/textarea/select; <code>.trim</code> / <code>.number</code> modifiers; writes land in reactive state client-side</td></tr>
+<tr><td><code>k-on:event="code"</code></td><td>client listener (delegated, zero-JS pages stay inert); <code>k-on:click="inc()"</code></td></tr>
+</table>
+
+<h2>Per-element processing order</h2>
+<p><code>k-data</code> → <code>k-for</code> → <code>k-if</code> → <code>k-slot</code> or <code>k-text</code>/<code>k-html</code>
+→ <code>k-bind:*</code> → <code>k-show</code> → <code>k-class</code> → children. Each directive
+attribute is consumed as it runs.</p>
+
+<pre><code>&lt;ul&gt;
+  &lt;li k-for="todo in todos" k-if="!todo.done"&gt;
+    &lt;span k-text="todo.title"&gt;&lt;/span&gt;
+    &lt;button k-on:click="toggle(todo.id)" k-class="{ hot: todo.prio &gt; 3 }"&gt;done&lt;/button&gt;
+  &lt;/li&gt;
+&lt;/ul&gt;</code></pre>
+
+<h2>Scopes &amp; magics</h2>
+<p>Scopes chain through <code>k-data</code>/<code>k-for</code>/<code>k-with</code>; writes
+delegate down to whichever object owns the key. Server-side magics
+(<code>$theme.label</code>) come from the theme's <code>magics</code> map and resolve on the
+tree path; the client mirrors them via the theme runtime's <code>registerMagic</code>.</p>
+
+<p><a href="/reference">Next: the configuration reference →</a></p>

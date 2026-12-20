@@ -1,0 +1,42 @@
+<nav class="docs-nav" aria-label="Documentation">
+  <div class="nav-group">
+    <p class="nav-heading">Start</p>
+    <a href="/" k-bind:aria-current="path === '/' ? 'page' : null">Overview</a>
+    <a href="/getting-started" k-bind:aria-current="path === '/getting-started' ? 'page' : null">Get started</a>
+    <a href="/search" k-bind:aria-current="path === '/search' ? 'page' : null">Search</a>
+  </div>
+
+  <div class="nav-group">
+    <p class="nav-heading">Guide</p>
+    <a href="/concepts" k-bind:aria-current="path === '/concepts' ? 'page' : null">Concepts</a>
+    <a href="/directives" k-bind:aria-current="path === '/directives' ? 'page' : null">Directives</a>
+    <a href="/themes" k-bind:aria-current="path === '/themes' ? 'page' : null">Themes</a>
+    <a href="/components" k-bind:aria-current="path === '/components' ? 'page' : null">Components</a>
+    <a href="/auth-security" k-bind:aria-current="path === '/auth-security' ? 'page' : null">Auth &amp; security</a>
+    <a href="/plugins" k-bind:aria-current="path === '/plugins' ? 'page' : null">Plugins</a>
+    <a href="/realtime-export" k-bind:aria-current="path === '/realtime-export' ? 'page' : null">Realtime, i18n &amp; export</a>
+  </div>
+
+  <div class="nav-group">
+    <p class="nav-heading">Reference</p>
+    <a href="/reference" k-bind:aria-current="path === '/reference' ? 'page' : null">Configuration reference</a>
+    <a href="/benchmarks" k-bind:aria-current="path === '/benchmarks' ? 'page' : null">Benchmarks</a>
+  </div>
+
+  <div class="nav-group">
+    <p class="nav-heading">API</p>
+    <a href="/api" k-bind:aria-current="path === '/api' ? 'page' : null">API reference</a>
+    <p class="nav-subheading">Engine (src/)</p>
+    <a href="/api/engine" k-bind:aria-current="path === '/api/engine' ? 'page' : null">SSR engine</a>
+    <a href="/api/fine" k-bind:aria-current="path === '/api/fine' ? 'page' : null">fine client runtime</a>
+    <p class="nav-subheading">Framework</p>
+    <a href="/api/router" k-bind:aria-current="path === '/api/router' ? 'page' : null">Router</a>
+    <a href="/api/server" k-bind:aria-current="path === '/api/server' ? 'page' : null">Server</a>
+    <a href="/api/auth" k-bind:aria-current="path === '/api/auth' ? 'page' : null">Auth</a>
+    <a href="/api/security" k-bind:aria-current="path === '/api/security' ? 'page' : null">Security + CSRF</a>
+    <a href="/api/actions" k-bind:aria-current="path === '/api/actions' ? 'page' : null">Actions</a>
+    <a href="/api/ws" k-bind:aria-current="path === '/api/ws' ? 'page' : null">WS (hub)</a>
+    <a href="/api/export" k-bind:aria-current="path === '/api/export' ? 'page' : null">Export</a>
+    <a href="/api/plugins" k-bind:aria-current="path === '/api/plugins' ? 'page' : null">Plugins</a>
+  </div>
+</nav>

@@ -1,0 +1,17 @@
+<nav>
+  <a class="brand" href="/">🪁 Kiteframe</a>
+  <a href="/">Home</a>
+  <a href="/todos">Todos</a>
+  <a href="/components">Components</a>
+  <a href="/items/1">Item 1</a>
+  <span class="badge" k-text="'/' + $theme.label.toLowerCase()"></span>
+  <a class="dim" href="?theme=dark">dark</a>
+  <span class="who" k-if="user">
+    <b k-text="user.name"></b>
+    <form method="post" action="/logout" class="inline">
+      <input type="hidden" name="_csrf" k-bind:value="csrfToken">
+      <button class="link-btn" type="submit">sign out</button>
+    </form>
+  </span>
+  <a class="dim" k-if="!user" href="/login">sign in</a>
+</nav>

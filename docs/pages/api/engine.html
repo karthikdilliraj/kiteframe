@@ -1,0 +1,68 @@
+<h1>SSR engine <span class="tag">src/</span></h1>
+<p>The dependency-free directive rendering engine under everything. Each module is small
+and single-purpose; the public entry is <code>src/index.js</code>.</p>
+
+<h2>index.js</h2>
+<dl>
+<dt><code>render(template, data)</code></dt><dd>compiled SSR → HTML string (the fast path).</dd>
+<dt><code>renderTree(template, data)</code> / <code>renderToTree</code></dt><dd>parse + patch + serialize — the tree path frameworks hook into.</dd>
+<dt><code>renderMarkers</code> / <code>compileMarkers</code></dt><dd>compiled output with <code>&lt;!--k-item--&gt;</code> markers for in-place list reconciliation.</dd>
+<dt><code>renderToSink(template, data, sink)</code></dt><dd>streaming render into a sink (backpressured).</dd>
+<dt><code>compile(template)</code> / <code>clearTemplateCache()</code></dt><dd>compile + the compiled-function cache.</dd>
+<dt><code>parse, patch, serialize, createScope, evaluate, makeSandbox, evalStats</code></dt><dd>re-exported teammates (below).</dd>
+</dl>
+
+<h2>parser.js</h2>
+<dl>
+<dt><code>parse(html)</code></dt><dd>HTML → node tree.</dd>
+<dt><code>cloneNode(node)</code></dt><dd>deep copy (island/defer extraction).</dd>
+<dt><code>decodeEntities(s)</code>, <code>VOID_ELEMENTS</code></dt><dd>entity decoding + the self-closing set.</dd>
+</dl>
+
+<h2>serializer.js</h2>
+<dl>
+<dt><code>serialize(node, options)</code></dt><dd>tree → HTML string; <code>options.keepDirectives</code> round-trips directive attributes for island payloads. <code>options</code> propagate through recursion.</dd>
+<dt><code>escapeText</code>, <code>escapeAttr</code></dt><dd>context-aware escaping (XSS-safe property).</dd>
+</dl>
+
+<h2>evaluator.js</h2>
+<dl>
+<dt><code>createScope(data, parent?)</code></dt><dd>a scope object; roots delegate to <code>data</code> (writes reach it — the reactivity contract), nested scopes copy own keys.</dd>
+<dt><code>evaluate(expr, scope, extra?)</code></dt><dd>run an expression in the scope chain + safe globals; <code>extra</code> carries e.g. <code>{ ctx }</code> for magics.</dd>
+<dt><code>makeSandbox(scope)</code></dt><dd>the <code>with</code>-sandbox Proxy (safe-globals allowlist; assignments forward down the chain).</dd>
+<dt><code>compileExpression(expr)</code>, <code>evalStats</code></dt><dd>expression compilation cache + a shared eval counter (benchmarks).</dd>
+</dl>
+
+<h2>directives.js</h2>
+<dl>
+<dt><code>patch(children, scope, locals?, options?)</code></dt><dd>the <code>k-*</code> matcher — see the <a href="/directives">directives reference</a>. <code>options</code> carry the framework hooks (<code>include</code>, <code>component</code>, <code>defer</code>, <code>islands</code>, <code>ctx</code>, <code>markers</code>).</dd>
+</dl>
+
+<h2>compiler.js</h2>
+<dl>
+<dt><code>compile(template)</code></dt><dd>template → a JS render function (string interleaved with expressions; markers emitted on request).</dd>
+</dl>
+
+<h2>hydrate.js</h2>
+<dl>
+<dt><code>hydrateRegion(name, template, data, options?)</code></dt><dd>SSR region + a JSON payload (<code>&lt;script type="application/json"&gt;</code>) — the bridge to the client. <code>options.hydrate: 'markers'</code> enables in-place adoption.</dd>
+<dt><code>renderWithMarkers</code> / <code>renderWithMarkersTree</code></dt><dd>marker-emitting variants (the latter is the tree reference for differential tests).</dd>
+</dl>
+
+<h2>worker-pool.js</h2>
+<dl>
+<dt><code>new WorkerPool(size?)</code></dt><dd>a pool of render workers with shared-memory (<code>SharedArrayBuffer</code>) backpressure.</dd>
+<dt><code>pool.run(template, data, onChunk)</code></dt><dd>render off-thread, stream chunks via callback.</dd>
+<dt><code>pool.render(template, data)</code></dt><dd>join the chunks into a string.</dd>
+<dt><code>pool.close()</code>, <code>WINDOW</code></dt><dd>teardown + the credit window constant.</dd>
+</dl>
+
+<h2>magics.js</h2>
+<dl>
+<dt><code>registerMagic(name, factory)</code> / <code>unregisterMagic(name)</code></dt><dd>the global magic registry (<code>$theme</code>, …) — re-bound per render by the router for theme isolation.</dd>
+<dt><code>listMagics()</code>, <code>hasMagic(name)</code>, <code>withMagics(scope)</code></dt><dd>introspection + the evaluator's magic resolver.</dd>
+</dl>
+
+<p class="dim">Server-side magics resolve on the tree path only — the compiled path has no
+<code>ctx</code> to consult. The framework promotes any page using them (or partials,
+components, islands) to the tree path automatically.</p>

@@ -1,0 +1,24 @@
+<h1>fine — the client runtime <span class="tag">public/fine.js</span></h1>
+<p>The browser half of the islands story. It's the same evaluator/parser philosophy, a
+fine-grained reactive store, and the mounter that adopts SSR markup in place. Ships at
+<code>/fine.js</code> (the framework server serves it from the package; static export
+copies it).</p>
+
+<dl>
+<dt><code>defineFine(name, def)</code></dt><dd>register an island definition: <code>{ init(state) { return methods } }</code> — returned methods merge into state.</dd>
+<dt><code>bootFine()</code></dt><dd>scan <code>[data-kite]</code> regions, read their payloads, <code>mountFine</code> each.</dd>
+<dt><code>mountFine(root, template, data, def, options?)</code></dt><dd>mount one component: <code>reactive({ ...data })</code> + methods → expression-driven parts. <code>options.hydrate</code> picks in-place adoption.</dd>
+<dt><code>reactive(obj)</code></dt><dd>the dependency-tracking proxy — assignments to tracked keys re-render reading parts.</dd>
+<dt><code>store</code></dt><dd>the shared reactive app store (<code>$store</code>) — theme runtimes seed it; magics can read it.</dd>
+<dt><code>effect(fn)</code></dt><dd>run on state changes, with automatic dependency tracking.</dd>
+<dt><code>registerMagic(name, factory)</code> / <code>listMagics()</code></dt><dd>client magics — mirror the theme's server <code>magics</code> so <code>$theme.label</code> works after hydration.</dd>
+<dt><code>fineStats</code> / <code>resetFineStats()</code></dt><dd>a counters object (evals/moves/creates/removes/effects) + reset.</dd>
+</dl>
+
+<h2>How a click re-renders only what changed</h2>
+<pre><code>defineFine('counter', { init(state) { return { inc() { state.count++; } }; } });
+// every k-text/k-bind/k-if that read `count` is a "part" with a dependency;
+// assigning count++ re-renders exactly those parts — no vdom diff, no page reload.</code></pre>
+
+<p class="dim">Islands are self-contained: they receive data through the payload and talk
+back via actions or WebSocket — client code never imports server modules.</p>

@@ -1,0 +1,20 @@
+<h1>Auth <span class="tag">framework/auth.js</span></h1>
+<p>Stateless signed-cookie sessions. The router's <code>auth</code> option consumes
+<code>verify</code>/<code>getCookie</code>; apps use <code>beginSession</code>/<code>endSession</code>
+in actions. Zero-dep HMAC-SHA256, constant-time verify, expiry checked.</p>
+
+<dl>
+<dt><code>sign(payload, secret)</code> → token</dt><dd><code>b64url(payload) + "." + HMAC</code> — the cookie value.</dd>
+<dt><code>verify(token, secret, nowSec?)</code> → payload | <code>null</code></dt><dd>null on tamper, wrong secret, malformed, or expiry.</dd>
+<dt><code>beginSession(user, opts)</code> → <code>{ token, header }</code></dt><dd>builds the payload (<code>sub</code> + the user's own fields) and a ready <code>Set-Cookie</code> header. <code>opts</code>: <code>secret</code>, <code>maxAge</code>, <code>cookieName</code>, <code>include</code>, <code>secure</code>, <code>path</code>, <code>sameSite</code>, <code>httpOnly</code>.</dd>
+<dt><code>endSession(cookieName?, path?)</code> → header</dt><dd>the clear-the-cookie <code>Set-Cookie</code> value (<code>Max-Age=0</code>).</dd>
+<dt><code>parseCookies(header)</code> → object</dt><dd>split a <code>Cookie</code> header.</dd>
+<dt><code>getCookie(request, name?)</code> → string | undefined</dt><dd>a named cookie off a <code>Request</code>.</dd>
+<dt><code>AUTH_DEFAULTS</code></dt><dd>cookie name, paths, session/user ctx keys, max age.</dd>
+</dl>
+
+<h2>Page guards</h2>
+<p>Guards live in <code>*.page.js</code> and fire before loaders/actions — see the
+<a href="/auth-security">auth &amp; security</a> guide. Session identity is the payload
+(<code>sub</code> + fields), signed once at login; revocation is by TTL or an app-level
+deny-list in <code>getUser</code>.</p>

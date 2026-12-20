@@ -1,0 +1,37 @@
+/* Field chrome only: the native control shipped in the children slot keeps
+   its own styles, name/value and form behaviour. */
+.k-field {
+  display: block;
+  margin: 0.9rem 0;
+  color: var(--ink, #1c2333);
+}
+
+.k-field-label {
+  display: block;
+  margin-bottom: 0.3rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.k-field-required { margin-left: 0.25rem; font-weight: 400; opacity: 0.7; }
+
+.k-field-control { display: block; }
+
+.k-field-help,
+.k-field-error {
+  margin: 0.35rem 0 0;
+  font-size: 0.82rem;
+  line-height: 1.45;
+  color: var(--muted, #5b6478);
+}
+
+.k-field-error {
+  color: var(--ink, #1c2333);
+  font-weight: 600;
+  border-left: 2px solid currentColor;
+  padding-left: 0.5rem;
+}
+
+.k-field-error-marker { font-weight: 700; }
+
+.k-field[data-invalid="true"] .k-field-label { text-decoration: underline; text-underline-offset: 3px; }

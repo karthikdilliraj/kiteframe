@@ -1,0 +1,35 @@
+<div class="board">
+  <div class="controls">
+    <input class="filter" type="text" k-model.trim="query"
+           placeholder="Filter cards… (try “hydrate”)" aria-label="Filter cards">
+    <select class="tag-filter" k-model="tag" aria-label="Filter by tag">
+      <option value="">All tags</option>
+      <option value="engine">engine</option>
+      <option value="runtime">runtime</option>
+      <option value="demo">demo</option>
+      <option value="qa">qa</option>
+    </select>
+  </div>
+  <p class="hint">Type to filter (<code>k-model.trim</code>), pick a tag (<code>k-model</code> on
+     <code>&lt;select&gt;</code>), drag to reorder (<code>k-on</code>). All client-side after
+     hydration; keyed reconciliation preserves the card nodes.</p>
+  <ul class="lanes">
+    <li class="card-item" k-for="item in items" draggable="true"
+        k-bind:data-key="item.id"
+        k-if="item.title.toLowerCase().includes(query.toLowerCase()) && (tag === '' || item.tag === tag)"
+        k-bind:data-item="item.id"
+        k-class="{ done: item.done }"
+        k-on:dragstart="startDrag($event)"
+        k-on:dragover="over($event)"
+        k-on:drop="drop($event)"
+        k-on:dragend="end($event)">
+      <span class="grip" aria-hidden="true">⠿</span>
+      <span class="title" k-text="item.title"></span>
+      <span class="tag" k-text="item.tag"></span>
+      <button class="remove" k-on:click="remove(item.id)" aria-label="Remove card">×</button>
+    </li>
+  </ul>
+  <p k-if="!items.some(i => i.title.toLowerCase().includes(query.toLowerCase()) && (tag === '' || i.tag === tag))">
+    No cards match the current filters.</p>
+  <p class="order">Order: <span k-text="items.map(i => i.title).join(' → ')"></span></p>
+</div>

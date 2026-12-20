@@ -1,0 +1,143 @@
+<div id="kiteframe-production-benchmark">
+  <p class="text-small text-muted">Apple M3 Pro · Bun 1.3.14 · Median of three local HTTP runs · Labels show concurrent clients</p>
+  <section id="production-throughput" data-viz-composition>
+    <h3>Throughput</h3>
+    <div data-viz-container></div>
+    <script type="application/json" data-viz-chart>
+      {
+        "id": "production-throughput",
+        "title": "Throughput",
+        "height": 320,
+        "showHeader": false,
+        "columns": [
+          "Workload",
+          "Kiteframe",
+          "Hono"
+        ],
+        "spec": {
+          "type": "horizontalBar",
+          "y": "Workload",
+          "x": [
+            "Kiteframe",
+            "Hono"
+          ],
+          "xLabel": "Requests per second",
+          "showValues": true,
+          "showLegend": true,
+          "valueFormat": {
+            "style": "decimal",
+            "maximumFractionDigits": 0
+          }
+        },
+        "rows": [
+          [
+            "Fortunes · 1",
+            16916.404000022983,
+            18438.490480743945
+          ],
+          [
+            "Fortunes · 16",
+            33454.30195470922,
+            38302.09421620444
+          ],
+          [
+            "Fortunes · 64",
+            33666.09071231748,
+            38206.8596650978
+          ],
+          [
+            "Account · 1",
+            20217.37101063137,
+            19481.439363138008
+          ],
+          [
+            "Account · 16",
+            55596.81057528152,
+            50367.83064783487
+          ],
+          [
+            "Account · 64",
+            56072.087684474296,
+            50503.94761411169
+          ]
+        ]
+      }
+    </script>
+  </section>
+  <section id="production-latency" data-viz-composition>
+    <h3>95th-percentile latency</h3>
+    <div data-viz-container></div>
+    <script type="application/json" data-viz-chart>
+      {
+        "id": "production-latency",
+        "title": "95th-percentile latency",
+        "height": 320,
+        "showHeader": false,
+        "columns": [
+          "Workload",
+          "Kiteframe",
+          "Hono"
+        ],
+        "spec": {
+          "type": "horizontalBar",
+          "y": "Workload",
+          "x": [
+            "Kiteframe",
+            "Hono"
+          ],
+          "xLabel": "Milliseconds",
+          "showValues": true,
+          "showLegend": true,
+          "valueFormat": {
+            "style": "decimal",
+            "maximumFractionDigits": 2
+          }
+        },
+        "rows": [
+          [
+            "Fortunes · 1",
+            0.06437500000174623,
+            0.05995799999800511
+          ],
+          [
+            "Fortunes · 16",
+            0.8517500000016298,
+            0.7432500000013533
+          ],
+          [
+            "Fortunes · 64",
+            2.1945830000040587,
+            1.8655839999992168
+          ],
+          [
+            "Account · 1",
+            0.056541999998444226,
+            0.05687499999839929
+          ],
+          [
+            "Account · 16",
+            0.49512500000128057,
+            0.547166999996989
+          ],
+          [
+            "Account · 64",
+            1.6599590000005264,
+            1.7041670000035083
+          ]
+        ]
+      }
+    </script>
+  </section>
+</div>
+<style>
+  #kiteframe-production-benchmark section { margin-top: 16px; }
+  #kiteframe-production-benchmark h3 { margin: 0 0 4px; }
+</style>
+<script type="module">
+  import { mountChart } from "https://persistent.oaistatic.com/plugins/visualize/charts/1.10.3/element.js";
+  const root = document.getElementById("kiteframe-production-benchmark");
+  for (const section of root.querySelectorAll("[data-viz-composition]")) {
+    const config = JSON.parse(section.querySelector("[data-viz-chart]").textContent);
+    mountChart(section.querySelector("[data-viz-container]"), config);
+  }
+</script>

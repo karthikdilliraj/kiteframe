@@ -1,0 +1,23 @@
+<h1>Server <span class="tag">framework/server.js</span></h1>
+<dl>
+<dt><code>start(options)</code> → <code>Promise&lt;Server&gt;</code></dt><dd>build a router and serve it via <code>Bun.serve</code>. Options are <code>createRouter</code>'s
+plus <code>port</code> (0 → random), <code>dev</code>, <code>compression</code>, and
+<code>websocket</code>. Returns the Bun server (<code>.port</code>, <code>.stop(force?)</code>).</dd>
+</dl>
+
+<h2>What it serves for free</h2>
+<dl>
+<dt>Static</dt><dd><code>/public/*</code>, <code>/themes/*</code>, <code>/components/*</code>,
+<code>/pages/*.islands.js</code>, <code>/lib/*.js</code>, and the engine's <code>/fine.js</code> + <code>/src/*.js</code> — path-normalized (no traversal).</dd>
+<dt>Dev mode</dt><dd><code>dev: true</code>: <code>/__reload</code> SSE, a reload-listener hunter
+injected into HTML, a fired watcher over pages/layouts/themes/components/lib/plugins, and a styled error overlay for 500s.</dd>
+<dt>Compression</dt><dd><code>compression: true</code>: appends the <code>compress()</code> respond plugin (gzip).</dd>
+<dt>WebSockets</dt><dd><code>websocket: { path?, identify?, open, message, close, drain? }</code> — upgrades handshakes with <code>identify(req)</code> as <code>ws.data</code>.</dd>
+</dl>
+
+<pre><code>const server = await start({
+  root: import.meta.dir,
+  port: 3000,
+  dev: process.argv.includes('--dev'),
+  compression: true,
+});</code></pre>

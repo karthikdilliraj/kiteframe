@@ -1,0 +1,20 @@
+<h1>Security + CSRF <span class="tag">framework/</span></h1>
+
+<h2>security.js</h2>
+<dl>
+<dt><code>safeRedirect(to, fallback?)</code> → path</dt><dd>coerce a user-influenced target to a same-origin path; rejects absolute URLs, <code>//</code>, backslash tricks, CR/LF.</dd>
+<dt><code>rateLimit(opts)</code> → middleware fn</dt><dd>fixed-window limiter; <code>opts</code>: <code>windowMs</code>, <code>max</code>, <code>key</code>, <code>now</code>, <code>message</code>, <code>store</code> (shared async backend). Returns <code>429</code> + <code>retry-after</code> over budget.</dd>
+<dt><code>SECURITY_DEFAULTS</code></dt><dd>the safe header set (<code>nosniff</code>, <code>DENY</code>, <code>referrer-policy</code>) merged when <code>security: {}</code> is on.</dd>
+</dl>
+
+<h2>csrf.js</h2>
+<dl>
+<dt><code>csrfToken(rawSessionToken, secret)</code> → token</dt><dd>a <em>derived</em> synchronizer — HMAC of the live session, so it's stateless, cache-safe, and rotates with each session.</dd>
+<dt><code>csrfMatches(rawSessionToken, secret, provided)</code> → boolean</dt><dd>constant-time comparison.</dd>
+<dt><code>CSRF_DEFAULTS</code></dt><dd>field <code>_csrf</code>, header <code>x-kite-csrf</code>, the <code>csrfToken</code> data key.</dd>
+</dl>
+
+<p>With <code>csrf: {}</code> configured, sessioned POSTs to actions are 403'd unless the
+token arrives (form field or header); anonymous POSTs pass — gate anonymous mutation behind
+<code>auth</code>. Every page's data carries <code>csrfToken</code>, so forms and islands
+(<code>state.csrfToken</code>) use it directly.</p>

@@ -1,0 +1,615 @@
+<h1>Plugins</h1>
+<p>A router plugin is a module exporting an object (or a factory returning one):</p>
+<pre><code>export default {
+  name: 'request-logger',        // defaults to the filename
+  middleware: async (req, info) =&gt; { console.log(info.pathname); },  // may extend ctx
+  options: { security: { headers: { 'x-custom': '1' } } },           // router option defaults
+  respond: async (res, info) =&gt; ({ 'x-cost': '…' }),                 // after-render hooks
+};</code></pre>
+<p>Every <code>plugins/*.js</code> at the app root loads automatically (sorted by filename,
+<code>_name.js</code> disabled), then explicit <code>plugins: [...]</code> entries. Ordering
+is deterministic: middleware runs <strong>file → explicit → yours</strong>; options compose
+the same way (later wins, <code>auth</code>/<code>csrf</code>/<code>security.headers</code>
+deep-merge). Respond hooks run after rendering on every terminal response;
+<code>info</code> carries method, pathname, status, headers, requestHeaders and
+<code>ctx</code>.</p>
+
+<h2>Shipped plugins</h2>
+<table>
+<tr><th>Plugin</th><th>What it provides</th></tr>
+<tr><td><code>kiteAuth({ secret, getUser })</code></td><td>the built-in sessions + guards + CSRF stack as one plugin</td></tr>
+<tr><td><code>betterAuth(auth)</code></td><td>Better Auth adapter: mounts /api/auth/* + settles ctx.session/user</td></tr>
+<tr><td><code>database(adapter)</code></td><td>a shared native SQLite, PostgreSQL or MongoDB client for async loaders and actions</td></tr>
+<tr><td><code>search(adapter)</code></td><td>optional server-only search adapter as <code>ctx.search</code> (Meilisearch, Typesense and Elasticsearch adapters included; zero npm dependencies)</td></tr>
+<tr><td><code>etag()</code></td><td>content ETags + If-None-Match → 304; cached-page digests come pre-computed (no per-request hashing)</td></tr>
+<tr><td><code>compress()</code></td><td>gzip respond-hook: size floor, <code>Vary: Accept-Encoding</code>, streams skipped</td></tr>
+<tr><td><code>requestId()</code></td><td>one ID per response (response-side, so the page cache key stays stable)</td></tr>
+</table>
+<p>Helpers paths: <code>kiteframe/framework/plugins/*</code> in packages, relative into a
+checkout; <code>requireAuth</code>/<code>requireRole</code> come from
+<code>kite-auth</code> for path-scoped guards.</p>
+
+<blockquote>Gotcha worth knowing: <code>ctx</code> feeds the page-cache key. A plugin that puts a
+per-request value (UUIDs, timestamps) into ctx turns every cached hit into a miss —
+keep volatile values on the response side, like <code>requestId()</code> does.</blockquote>
+
+<h2 id="database">Database plugin</h2>
+<p>The database plugin is optional. Kiteframe can render pages without a database.
+If your app already has a database client, you can use it directly in loaders
+and actions. Register the plugin to share a client through <code>ctx.db</code>
+and use the adapter's schema and migration tools.</p>
+
+<p>Define the schema separately from connection settings. Open one adapter in
+your server entry point, initialize the schema, and register the connection.
+Adapters expose their own native client on <code>ctx.db</code>; Kiteframe does
+not invent a universal query language. SQL queries work on SQLite and
+PostgreSQL, while MongoDB loaders and actions use the native driver
+(<code>ctx.db.collection(...)</code>). Data and schema migrations are native
+per adapter and are not portable between engines.</p>
+
+<pre><code>import { start } from 'kiteframe/framework/server';
+import { database } from 'kiteframe/framework/plugins/database';
+import { openSQLite } from 'kiteframe/framework/database/sqlite';
+
+const baseline = {
+  models: {
+    notes: {
+      fields: {
+        id: { type: 'integer', required: true, primaryKey: true },
+        title: { type: 'text', required: true },
+        pinned: { type: 'boolean', required: true, default: false },
+      },
+      indexes: { notes_by_pin: { fields: ['pinned', 'id'] } },
+    },
+  },
+};
+
+const adapter = openSQLite({ filename: 'notes.db' });
+try {
+  adapter.initialize(baseline);
+  await start({ root: import.meta.dir, plugins: [database(adapter)] });
+} catch (error) {
+  adapter.close();
+  throw error;
+}</code></pre>
+
+<p>Use <code>ctx.db</code> from loaders and actions. SQLite stays synchronous
+(<code>ctx.db.query(sql)</code>, <code>ctx.db.transaction(fn)</code>). PostgreSQL
+uses Bun's built-in <code>SQL</code> client and is async:
+<code>await ctx.db.unsafe('SELECT title FROM notes WHERE id = $1', [id])</code>.
+MongoDB uses an async caller-supplied driver database handle:
+<code>await ctx.db.collection('notes').findOne({ _id: 'slug' })</code>. The shared
+service does not participate in page cache keys or serialize with the request
+context. Keep startup and adapter creation outside loader and action modules and
+auto-discovered plugins so static exports need no database connection.</p>
+
+<h3>Ownership, startup and shutdown</h3>
+<p><code>openSQLite</code> and <code>openPostgres</code> create and own their
+connection. <code>await adapter.close()</code> closes it, <code>initialize</code>
+and <code>migrate</code> are safe to call on an existing deployment, and
+<code>server.stop()</code> or <code>router.close()</code> closes the registered
+adapter. Close the adapter in your <code>catch</code> block if startup fails.</p>
+
+<pre><code>import { openPostgres } from 'kiteframe/framework/database/postgres';
+
+const adapter = openPostgres({
+  url: process.env.DATABASE_URL,   // postgres:// or postgresql://
+  schema: 'notes_app',             // managed schema; defaults to public
+});
+try {
+  await adapter.initialize(baseline);
+  await start({ root: import.meta.dir, plugins: [database(adapter)] });
+} catch (error) {
+  await adapter.close();
+  throw error;
+}</code></pre>
+
+<p>MongoDB is opt-in and has no mandatory npm dependency: the caller imports
+and connects a driver (for example <code>mongodb</code>) and passes the
+<code>MongoClient</code>. The adapter exposes the native <code>Db</code> scoped
+to the configured database as <code>ctx.db</code>. The caller keeps ownership
+of the client; <code>adapter.close()</code> only marks the adapter closed and
+does not close that shared client. Register a tiny companion plugin to close
+the client with the router, or close it after stopping the server.</p>
+
+<pre><code>import { MongoClient } from 'mongodb';
+import { openMongo } from 'kiteframe/framework/database/mongo';
+
+const client = new MongoClient(process.env.MONGODB_URL);
+await client.connect();
+const adapter = openMongo({ client, database: 'notes_app' });
+try {
+  await adapter.initialize(mongoSchema);
+  await start({
+    root: import.meta.dir,
+    plugins: [
+      database(adapter),
+      { name: 'mongo-client', close: () => client.close() },
+    ],
+  });
+} catch (error) {
+  await adapter.close();
+  await client.close();
+  throw error;
+}</code></pre>
+
+<h3>Schema contract</h3>
+<ul>
+<li>Declare each model with <code>fields</code> and optional named <code>indexes</code>.
+Model, field and index names are ASCII identifiers. Model and index names
+share a namespace. All adapters reserve <code>_kiteframe_</code> names for
+internal tables, collections or indexes; SQLite also reserves
+<code>sqlite_</code>. PostgreSQL identifiers are limited to 63 bytes and the
+managed schema cannot be a system schema. MongoDB also reserves the built-in
+<code>_id_</code> index name.</li>
+<li>Each model needs one <code>primaryKey: true</code> field of type
+<code>integer</code> or <code>text</code> with <code>required: true</code>.
+SQLite integer keys get a rowid if omitted; PostgreSQL integer keys map to
+<code>BIGINT GENERATED BY DEFAULT AS IDENTITY</code>. Text keys must be
+supplied. MongoDB maps the declared primary key field, whatever its name, to
+the document <code>_id</code> field and requires it to be supplied (no
+ObjectId generation); all other fields keep their declared names. A
+non-primary field named <code>_id</code> is rejected. Bun SQL returns
+PostgreSQL <code>BIGINT</code> values as strings unless cast in the query.</li>
+<li>Other fields support <code>integer</code>, <code>real</code>,
+<code>text</code>, <code>boolean</code> and <code>blob</code>. Use
+<code>required: true</code> for non-null values. SQLite uses normal type
+affinity and stores booleans as integers with a 0/1 check. PostgreSQL maps to
+<code>BIGINT</code>, <code>DOUBLE PRECISION</code>, <code>TEXT</code>,
+<code>BOOLEAN</code> and <code>BYTEA</code> with native constraints.
+MongoDB uses a strict <code>$jsonSchema</code> collection validator with
+<code>additionalProperties: false</code>: <code>integer</code> accepts BSON
+int, long or integral double (<code>multipleOf: 1</code>);
+<code>real</code> accepts double, int or long; <code>text</code> is string,
+<code>boolean</code> is bool and <code>blob</code> is binData. Required fields
+are present and non-null; optional fields may be null or absent.</li>
+<li>Defaults can be safe integers, finite numbers, text, booleans or
+<code>null</code> on nullable fields. BLOB fields do not support binary
+defaults. Primary keys cannot declare defaults. SQLite and PostgreSQL apply
+literal defaults natively. MongoDB has no column-default DDL, so the Mongo
+adapter rejects every model field with a <code>default</code> (including
+<code>null</code>) before any write. A schema shared across all three adapters
+must omit defaults.</li>
+<li>Use <code>unique: true</code> on an individual field, or on a named index
+with one or more ordered <code>fields</code>. SQLite and PostgreSQL uniqueness
+permits multiple NULL values. MongoDB creates a unique
+<code>&lt;field&gt;_unique</code> index for a unique required field and maps
+declared index fields (primary key to <code>_id</code>). Because Mongo unique
+indexes collate null and missing values, unique fields and unique indexes must
+contain only required fields; optional unique semantics are rejected before
+writes. Multiple optional non-unique nulls are allowed. MongoDB also rejects
+a single-field index on the primary key and duplicate index key patterns.</li>
+</ul>
+<p>The adapters reject unknown schema options before writing. Foreign keys,
+composite keys, custom constraints, expression defaults and partial indexes
+are outside this contract. Use a dedicated SQLite database, PostgreSQL schema
+and MongoDB database: unexpected tables, collections or indexes inside the
+managed scope are reported as drift. PostgreSQL operations only inspect and
+modify the configured schema (and set local <code>search_path</code> to it
+while running migrations); other schemas are ignored. MySQL/SQL Server are not
+included. Schemas with defaults, optional unique fields or key indexes should
+stay on SQLite/PostgreSQL or be adapted before moving to MongoDB.</p>
+
+<h3>Initialize, inspect and migrate</h3>
+<p><code>initialize(baseline)</code> creates all tables or collections,
+constraints/validators and indexes in an empty scope. It accepts an existing
+deployment with matching native definitions without rewriting tables or rows.
+The SQLite demo uses this path for the original <code>app/data.db</code>. Its
+seed runs only when the users table is empty. Incompatible existing schemas
+require an explicit migration. PostgreSQL creates the configured schema if
+needed and performs initialization in one transaction. MongoDB initialization
+is idempotent and can finish a partially created schema when the only drift is
+missing collections/indexes; incompatible existing definitions are refused.
+MongoDB uses internal <code>_kiteframe_locks</code> and
+<code>_kiteframe_migrations</code> collections, which are ignored by status.</p>
+
+<p><code>status(target, migrations)</code> is read-only and returns
+<code>state</code> (<code>empty</code>, <code>pending</code>,
+<code>ready</code> or <code>drift</code>), <code>drift</code>,
+<code>historyError</code>, <code>applied</code> and <code>pending</code>. A
+pending plan can also have drift relative to the target. The plan lists your
+migration IDs in order; it does not generate reconciliation DDL. SQLite
+inspection supports <code>openSQLite({ filename, readonly: true })</code>;
+PostgreSQL runs status in a repeatable-read read-only transaction; MongoDB
+status only lists metadata and reads migration history (it never creates
+history or lock documents). Drift compares semantic native definitions:
+SQLite ignores whitespace, comments, keyword case and basic identifier quoting;
+PostgreSQL compares column types/nullability/identity/defaults, primary/unique
+constraints (not generated constraint names) and named index
+table/columns/order/uniqueness/validity; MongoDB compares validators,
+validation level/action, index names/keys/uniqueness/options and reports extra
+collections or indexes. Equivalent hand-written DDL with a different
+constraint form can still be reported as drift.</p>
+
+<pre><code>const target = structuredClone(baseline);
+target.models.notes.fields.category = { type: 'text' };
+
+const migrations = [{
+  id: '001_add_note_category',
+  statements: [
+    'ALTER TABLE notes ADD COLUMN category TEXT',
+    { sql: 'UPDATE notes SET category = ? WHERE category IS NULL', params: ['general'] },
+  ],
+}];
+
+console.log(await adapter.status(target, migrations));
+await adapter.migrate(target, migrations);</code></pre>
+
+<p>For SQL adapters on a new installation, initialize the original baseline and
+then run the full migration list. For an existing deployment, inspect and
+migrate before starting the server. Keep the full migration list in order and
+append new IDs. Re-running the same list skips recorded IDs. Each entry
+contains one trusted SQLite/PostgreSQL DDL or write statement, optionally with
+bound positional values (<code>?</code> on SQLite, <code>$1</code> style on
+PostgreSQL). PostgreSQL rejects multiple statements, transaction control and
+<code>CONCURRENTLY</code> in migration entries. SQLite holds a write lock for
+the transaction and rolls back the batch on error. PostgreSQL takes a
+transaction-scoped advisory lock keyed by the current database and managed
+schema, runs pending statements and history records in one transaction, and
+commits only after verifying the target has no drift or pending IDs; any error
+rolls back schema, data and tracking together. Set SQLite
+<code>busyTimeout</code> in milliseconds if the default 5-second lock wait
+needs adjusting.</p>
+
+<p>MongoDB migrations use explicit native steps instead of SQL strings:
+<code>{ id, steps: [async (db, client) =&gt; { ... }] }</code>. Each step
+receives the scoped native <code>Db</code> and your <code>MongoClient</code>.
+MongoDB DDL is not transactional and the adapter does not claim rollback:
+steps must update the collection validator (for example <code>collMod</code>),
+indexes and data themselves, and must be idempotent. The adapter takes a
+lease-based schema lock (with heartbeat; see <code>lockTimeout</code> and
+<code>lockLease</code>) to serialize initialization and migrations across
+processes. Before running steps it records an <code>applying</code> marker in
+<code>_kiteframe_migrations</code>; only after all pending steps run and the
+target validates with empty drift does it mark those records
+<code>applied</code>. If a step or target check fails, native changes remain
+in place and status reports <code>state: 'drift'</code> with a
+<code>historyError</code> naming the incomplete migration,
+<code>applied</code> only completed prefix IDs and empty <code>pending</code>.
+Inspect/repair partial native changes and rerun <code>migrate</code> with the
+same ordered IDs and idempotent steps: incomplete migrations restart from
+their first step and then validate the target again. A crashed process's lock
+lease expires automatically. SQL migrations cannot be replayed on MongoDB;
+write equivalent native steps and test them against a disposable database.</p>
+
+<h2 id="search">Search plugin</h2>
+<p>Search is opt-in and server-only. The <code>search(adapter)</code> plugin registers
+one provider-neutral adapter's public operations as <code>ctx.search</code> for
+loaders and actions. Like <code>ctx.db</code>, it is attached through the router's
+non-enumerable <code>serverContext</code>, so it never enters the page-cache key.
+Connection options and credentials stay closed over inside the adapter; they are
+not properties of <code>ctx.search</code> and never belong in loader data, rendered
+HTML or client JavaScript.</p>
+
+<p>Adapters implement <code>setup()</code> (explicit idempotent index + settings
+setup), <code>index(documents)</code> (add-or-replace by stable <code>id</code>),
+<code>delete(ids)</code>, <code>listIds()</code>, <code>query(text, { limit?, offset? })</code>
+and optional <code>close()</code>. Queries return only ranked
+<code>{ id, title, url, snippet }</code> hits plus <code>{ query, hits, total, limit, offset }</code>;
+native engine settings and capabilities stay in each adapter. Documents are
+validated before any request: only <code>id</code>, <code>title</code>,
+<code>url</code>, <code>content</code> (or <code>body</code>), optional
+<code>headings</code> and optional <code>anchors</code> are accepted. Unknown fields,
+unsafe URL schemes, duplicate ids, oversized text, over-limit queries and
+unsupported query options (including filter/sort injection) are rejected.</p>
+
+<p>Three built-in adapters ship with the framework and use Bun's built-in
+<code>fetch</code>; no SDK or npm dependency is required:
+<code>openMeilisearch</code> from
+<code>kiteframe/framework/search/meilisearch</code>,
+<code>openTypesense</code> from
+<code>kiteframe/framework/search/typesense</code>, and
+<code>openElasticsearch</code> from
+<code>kiteframe/framework/search/elasticsearch</code>. All three share the same
+contract validation and throw the same <code>SearchError</code> shape
+(<code>code</code>, optional <code>status</code>, <code>providerCode</code>,
+<code>taskUid</code> and sanitized provider detail; credentials are never
+included in errors or results).</p>
+
+<p>Common bounded-work rules apply to every adapter: query text is capped at
+256 characters; default result limit is 10 with a configurable <code>maxLimit</code>
+between 1 and 50 (default 20) and offset at most 1000; documents are sent in
+batches of at most 100 documents or 1 MB of JSON; a single delete accepts at
+most 5000 ids; document inventory listing is capped at 10,000 ids; HTTP
+responses are capped at 2 MB; and every request has a configurable timeout
+(1 ms to 120 s). Adapter <code>host</code> values must be HTTP(S) origins without
+credentials, query strings, fragments or path prefixes.</p>
+
+<h3 id="search-providers">Choosing a docs provider</h3>
+<p>The docs demonstrate the opt-in wiring in <code>docs/start.js</code> and the
+indexing command in <code>docs/index-search.js</code>. Select the engine with
+the server-side <code>DOCS_SEARCH_PROVIDER</code> variable
+(<code>meilisearch</code>, <code>typesense</code> or
+<code>elasticsearch</code>). When it is unset, a single configured provider URL
+is inferred, so existing <code>MEILISEARCH_*</code> settings continue to work
+unchanged; if more than one provider URL is present without an explicit
+<code>DOCS_SEARCH_PROVIDER</code>, startup fails with an ambiguity error. The
+runtime docs server reads only the search-scoped key, the indexing command reads
+only the indexing key, and the static export reads neither: without runtime
+variables the docs start normally, every other page renders, and
+<code>/search</code> shows its disabled unconfigured state.</p>
+
+<table>
+<tr><th>Provider</th><th>URL</th><th>Index / collection</th><th>Runtime key</th><th>Indexing key</th></tr>
+<tr><td>Meilisearch</td><td><code>MEILISEARCH_URL</code></td><td><code>MEILISEARCH_INDEX</code> (default <code>kiteframe_docs</code>)</td><td><code>MEILISEARCH_SEARCH_KEY</code></td><td><code>MEILISEARCH_INDEX_KEY</code></td></tr>
+<tr><td>Typesense</td><td><code>TYPESENSE_URL</code></td><td><code>TYPESENSE_COLLECTION</code> (or <code>TYPESENSE_INDEX</code>, default <code>kiteframe_docs</code>)</td><td><code>TYPESENSE_SEARCH_KEY</code></td><td><code>TYPESENSE_INDEX_KEY</code></td></tr>
+<tr><td>Elasticsearch</td><td><code>ELASTICSEARCH_URL</code></td><td><code>ELASTICSEARCH_INDEX</code> (default <code>kiteframe_docs</code>)</td><td><code>ELASTICSEARCH_SEARCH_KEY</code></td><td><code>ELASTICSEARCH_INDEX_KEY</code></td></tr>
+</table>
+
+<p>Each adapter's index/collection name is explicit server configuration and is
+never accepted from query parameters. The docs search loader caps queries at
+256 characters, fixes the result limit at 10, ignores client-supplied
+index/filter/sort options and renders only the provider-neutral hit fields.</p>
+
+<h3 id="search-meilisearch">Meilisearch setup</h3>
+<p>When <code>MEILISEARCH_URL</code> is set (and no other provider is selected),
+<code>docs/start.js</code> registers <code>search(openMeilisearch(...))</code>
+using only the search-scoped key. Without those variables the docs start
+normally, every other page renders, and <code>/search</code> shows an unconfigured
+state. Static export (<code>kiteframe export --root docs</code>) includes that
+same static page and never needs a running search service or credentials.</p>
+
+<pre><code>import { start } from 'kiteframe/framework/server';
+import { search } from 'kiteframe/framework/plugins/search';
+import { openMeilisearch } from 'kiteframe/framework/search/meilisearch';
+
+const adapter = openMeilisearch({
+  host: process.env.MEILISEARCH_URL,          // http(s) origin, e.g. http://127.0.0.1:7700
+  index: process.env.MEILISEARCH_INDEX,       // server-configured index uid
+  searchKey: process.env.MEILISEARCH_SEARCH_KEY,
+});
+try {
+  await start({ root: import.meta.dir, plugins: [search(adapter)] });
+} catch (error) {
+  await adapter.close();
+  throw error;
+}</code></pre>
+
+<p>Options: <code>host</code>, <code>index</code> (matching
+<code>/^[A-Za-z0-9_-]{1,128}$/</code>), <code>searchKey</code>,
+<code>indexKey</code>, optional shared <code>apiKey</code>,
+<code>requestTimeoutMs</code> (default 5000), <code>taskTimeoutMs</code>
+(default 15000), <code>taskPollMs</code> (default 50) and <code>maxLimit</code>
+(default 20). <code>setup()</code> creates the index with primary key
+<code>id</code> if missing and applies explicit searchable/displayed/ranking
+settings (searchable attributes <code>title</code>, <code>headings</code>,
+<code>content</code>; displayed fields include <code>url</code> and
+<code>anchors</code>). Existing indexes with a different primary key are
+rejected with <code>invalid_index</code> without modification. Writes wait for
+their Meilisearch tasks; failed, canceled or timed-out tasks surface as
+<code>SearchError</code>. List inventory pages <code>documents/fetch</code> in
+pages of 1000 ids.</p>
+
+<p>Use separate, index-scoped Meilisearch keys when possible. Create keys with the
+master key only for key management, then keep the master key out of both the docs
+server and the indexing command. A search key needs only the <code>search</code>
+action on the docs index; an indexing key needs the index, settings, document and
+task actions used by setup/indexing (for example index-scoped
+<code>indexes.*</code>, <code>settings.*</code>, <code>documents.*</code> and
+<code>tasks.get</code>). Adapter options accept <code>searchKey</code> for queries
+and <code>indexKey</code> for writes/setup; <code>apiKey</code> is an optional
+shared fallback for local use. When any key is configured the adapter never
+borrows the other scope's key: a search-only adapter refuses writes, and a
+write-only adapter refuses queries. An unauthenticated local Meilisearch works
+when no keys are configured, and the key is sent in the
+<code>Authorization: Bearer</code> header.</p>
+
+<h3 id="search-typesense">Typesense setup</h3>
+<p>The Typesense adapter targets a configured collection and uses the official
+REST endpoints directly. Pass a search-only API key for queries and a separate
+indexing key for setup/indexing; the key is sent in the
+<code>X-TYPESENSE-API-KEY</code> header.</p>
+
+<pre><code>import { start } from 'kiteframe/framework/server';
+import { search } from 'kiteframe/framework/plugins/search';
+import { openTypesense } from 'kiteframe/framework/search/typesense';
+
+const adapter = openTypesense({
+  host: process.env.TYPESENSE_URL,                   // http(s) origin, e.g. http://127.0.0.1:8108
+  collection: process.env.TYPESENSE_COLLECTION,      // server-configured collection name
+  searchKey: process.env.TYPESENSE_SEARCH_KEY,
+});
+await start({ root: import.meta.dir, plugins: [search(adapter)] });</code></pre>
+
+<p>Options: <code>host</code>, <code>collection</code> (matching
+<code>/^[A-Za-z0-9_-]{1,128}$/</code>), <code>searchKey</code>,
+<code>indexKey</code>, optional shared <code>apiKey</code>,
+<code>requestTimeoutMs</code> (default 5000), <code>maxLimit</code> (default 20,
+1-50), and optional <code>queryBy</code> (a non-empty subset of
+<code>title</code>, <code>headings</code> and <code>content</code> in priority
+order; defaults to all three). The adapter owns an explicit collection schema:
+<code>title</code> is an indexed <code>string</code>, <code>url</code> is a
+stored non-indexed <code>string</code>, <code>content</code> is an indexed
+<code>string</code>, <code>headings</code> is an indexed optional
+<code>string[]</code> and <code>anchors</code> is a stored non-indexed optional
+<code>string[]</code>; <code>id</code> is Typesense's implicit string id.
+<code>setup()</code> creates the collection if missing and otherwise validates
+the existing field types, storage and searchability. An incompatible existing
+collection is rejected with <code>invalid_index</code>; setup never patches,
+truncates or deletes existing content.</p>
+
+<p><code>index()</code> sends bounded JSONL batches to
+<code>POST /collections/:name/documents/import?action=upsert&amp;dirty_values=reject</code>.
+Typesense returns HTTP 200 even when individual rows fail, so every response row
+is parsed in order and checked for <code>success: true</code>; any failed row
+throws <code>import_failed</code> with the row/index id and sanitized provider
+message, without exposing the document body. <code>delete()</code> uses
+<code>filter_by=id:[...]</code> in chunks of up to 100 ids bounded to a
+1900-character request target and returns the actual <code>num_deleted</code>
+count. <code>listIds()</code> exports only <code>id</code>, validates every JSONL
+row, rejects duplicates, caps at 10,000 ids and returns sorted ids for stable
+reruns. <code>query()</code> uses <code>q</code>, <code>query_by</code>,
+<code>include_fields=id,title,url</code> and server-configured highlight
+markers (stripped back to plain text) with <code>limit</code>/<code>offset</code>
+from the contract; unsafe hit ids/URLs are dropped and only
+<code>{ id, title, url, snippet }</code> is returned.</p>
+
+<p>For real Typesense deployments, manage keys with the bootstrap/admin key and
+give the docs server only an index-scoped search key with the
+<code>documents:search</code> action. The indexing key needs the collection
+action <code>collections:get</code> (and <code>collections:create</code> if the
+collection does not exist yet) plus <code>documents:import</code>,
+<code>documents:delete</code> and <code>documents:export</code>. Scope both keys
+to the docs collection. When only one scope's key is configured the adapter
+refuses the other scope before making a request; an unauthenticated endpoint can
+be used when no keys are configured.</p>
+
+<h3 id="search-elasticsearch">Elasticsearch setup</h3>
+<p>The Elasticsearch adapter talks to the Elasticsearch REST API directly and
+supports unauthenticated local single-node servers as well as API keys. API keys
+are sent as <code>Authorization: ApiKey &lt;key&gt;</code>; use separate
+<code>searchKey</code> and <code>indexKey</code> credentials.</p>
+
+<pre><code>import { start } from 'kiteframe/framework/server';
+import { search } from 'kiteframe/framework/plugins/search';
+import { openElasticsearch } from 'kiteframe/framework/search/elasticsearch';
+
+const adapter = openElasticsearch({
+  host: process.env.ELASTICSEARCH_URL,               // http(s) origin, e.g. http://127.0.0.1:9200
+  index: process.env.ELASTICSEARCH_INDEX,            // server-configured lowercase index name
+  searchKey: process.env.ELASTICSEARCH_SEARCH_KEY,
+});
+await start({ root: import.meta.dir, plugins: [search(adapter)] });</code></pre>
+
+<p>Options: <code>host</code>, <code>index</code> (lowercase matching
+<code>/^[a-z0-9][a-z0-9._-]{0,254}$/</code>, without <code>..</code>, hidden/system
+leading dots or leading <code>_</code>/<code>-</code>), <code>searchKey</code>,
+<code>indexKey</code>, optional shared <code>apiKey</code>,
+<code>requestTimeoutMs</code> (default 10000, allowing refreshes),
+<code>maxLimit</code> (default 20, 1-50), optional <code>searchFields</code>
+(subset of <code>title</code>, <code>headings</code>, <code>content</code>;
+default all), <code>refresh</code> (<code>wait_for</code> default or
+<code>true</code>; anything else is rejected so completed writes are visible to
+searches), and optional <code>numberOfShards</code> (1-16) and
+<code>numberOfReplicas</code> (0-16) applied only when creating a new index.
+<code>setup()</code> creates the index with explicit mappings and
+<code>dynamic: false</code>: <code>id</code> and <code>url</code> and
+<code>anchors</code> are <code>keyword</code> (url/anchors unindexed), while
+<code>title</code>, <code>headings</code> and <code>content</code> are
+<code>text</code>. Existing indexes are validated for every required field
+mapping and for explicitly configured shard/replica settings; missing or
+incompatible mappings throw <code>invalid_index</code> without modifying or
+deleting existing data. Creation uses <code>wait_for_active_shards=1</code> and
+handles a concurrent <code>resource_already_exists_exception</code> by
+validating the existing index.</p>
+
+<p><code>index()</code> and <code>delete()</code> use bounded NDJSON
+<code>_bulk?refresh=wait_for</code> (or <code>refresh=true</code>) requests with
+the target index in the path and document ids in each action. Every bulk item is
+inspected even when HTTP status is 200: any item error or non-2xx status throws
+<code>bulk_failed</code> with the first failing row/id, status and provider error
+type; deletion of an already-missing document (<code>not_found</code>) is a
+successful no-op and is not counted as deleted. <code>listIds()</code> pages
+<code>_search</code> with <code>_source: ["id"]</code>, an ascending
+<code>id</code> keyword sort and <code>search_after</code> in pages of 1000,
+validating each id and capping at 10,000. <code>query()</code> sends a fixed
+<code>multi_match</code> query (no caller-supplied query DSL) over the configured
+search fields with boosts <code>title^4</code>, <code>headings^2</code> and
+<code>content</code>, bounded <code>size</code>/<code>from</code> and
+<code>track_total_hits: true</code>. Snippets come from plain-text <code>content</code>
+highlights (<code>encoder: default</code>, no match tags, fixed fragment size)
+with a leading-content fallback so title/heading-only matches still produce a
+plain snippet. Timed-out searches or failed shards surface as
+<code>search_timeout</code>/<code>shard_failed</code> instead of partial
+completion claims.</p>
+
+<p>For secured Elasticsearch, create two API keys (or two users with minimal
+roles) scoped to the docs index. The search key needs the <code>read</code> index
+privilege on the target index. The indexing key needs
+<code>view_index_metadata</code> for setup inspection,
+<code>create_index</code> if setup may create the index,
+<code>index</code>/<code>create_doc</code>/<code>delete</code> for writes, and
+<code>maintenance</code> (or <code>manage</code>) so
+<code>refresh=wait_for</code> is permitted on bulk writes; it also needs
+<code>read</code> because the indexing/reindex command's <code>listIds()</code>
+inventory uses <code>_search</code> (the runtime search key still never writes).
+Scope both keys to the exact configured index; when only one scope's key is
+configured the adapter refuses the other scope before any network request. A
+local security-disabled Elasticsearch works when no keys are configured.</p>
+
+<p>In a loader, query the server-side service and pass only the safe hit fields
+to the template (the docs search loader knows the index and result limit; clients
+cannot choose the index, key or raw provider options):</p>
+<pre><code>// pages/search.loader.js
+export const loader = async ({ query, ctx }) => {
+  const q = (query.q ?? '').trim();
+  if (!q) return { state: 'idle', hits: [] };
+  const result = await ctx.search.query(q, { limit: 10 });
+  return { state: result.hits.length ? 'results' : 'empty', hits: result.hits };
+};</code></pre>
+<p>Render titles and snippets with <code>k-text</code> (escaped) and bind result
+URLs through <code>k-bind:href</code>. The shipped docs search page caps queries at
+256 characters, requires a non-empty query, shows idle/empty/error states and
+falls back to a temporary-unavailable message instead of exposing provider
+errors or credentials.</p>
+
+<h3 id="search-indexing">Indexing the docs</h3>
+<p>Indexing is explicit and repeatable; it never runs at server startup or during
+a user search. The command renders the docs router directly (with no plugins or
+credentials) or reads an existing static export, and only accepts the explicit
+public page list in <code>docs/lib/search-index.js</code>. It walks the rendered
+<code>&lt;main&gt;</code> article content for the title, headings,
+body text, public page URL and any valid heading anchors (<code>url#id</code>).
+It never crawls links, fetches remote URLs, or indexes navigation, private pages,
+<code>/public</code>, theme or component assets.</p>
+<pre><code># Index from the current docs source (renders public pages in-process)
+MEILISEARCH_URL=http://127.0.0.1:7700 \
+MEILISEARCH_INDEX=kiteframe_docs \
+MEILISEARCH_INDEX_KEY=&lt;indexing key&gt; \
+bun docs/index-search.js
+
+# Typesense
+DOCS_SEARCH_PROVIDER=typesense \
+TYPESENSE_URL=http://127.0.0.1:8108 \
+TYPESENSE_COLLECTION=kiteframe_docs \
+TYPESENSE_INDEX_KEY=&lt;indexing key&gt; \
+bun docs/index-search.js
+
+# Elasticsearch
+DOCS_SEARCH_PROVIDER=elasticsearch \
+ELASTICSEARCH_URL=http://127.0.0.1:9200 \
+ELASTICSEARCH_INDEX=kiteframe_docs \
+ELASTICSEARCH_INDEX_KEY=&lt;indexing key&gt; \
+bun docs/index-search.js
+
+# Or index an existing static export (provider still selected by env)
+bun docs/index-search.js --source docs/dist
+
+# Runtime docs server: search-scoped key only (one provider)
+DOCS_SEARCH_PROVIDER=typesense \
+TYPESENSE_URL=http://127.0.0.1:8108 \
+TYPESENSE_COLLECTION=kiteframe_docs \
+TYPESENSE_SEARCH_KEY=&lt;search key&gt; \
+bun docs/start.js</code></pre>
+
+<p>Each page gets a stable portable id derived from its pathname (the root page is
+<code>page-home</code>; other pages are a lower-case slug plus a short path hash),
+so editing a page replaces the same document across all three engines.
+Reindexing validates every document before touching the index, runs explicit
+<code>setup()</code>, reads the current ids, upserts all current documents, and
+deletes stale ids only after every upsert succeeds. If setup or an upsert fails,
+the previous documents remain searchable; if a stale-delete fails, the new
+documents remain searchable and the next successful run retries the deletion.
+Meilisearch writes are asynchronous tasks awaited through
+<code>GET /tasks/:uid</code>; Typesense imports are checked row by row even on
+HTTP 200; Elasticsearch bulk items are checked individually even on HTTP 200
+and writes wait for search visibility. Failed, canceled, timed-out or
+partially-failed writes throw <code>SearchError</code> and are never reported as
+success.</p>
+
+<h3 id="search-adapters">Adding another adapter</h3>
+<p>The <code>search(adapter)</code> plugin and page layer are provider-neutral,
+so another adapter should live under <code>framework/search/&lt;engine&gt;.js</code>,
+reuse <code>framework/search/contract.js</code> for document/query validation and
+<code>SearchError</code>, and implement the same six operations with its own
+package export and TypeScript declarations. Each adapter must keep native
+schema/settings, capabilities and credential options inside the adapter; map its
+asynchronous behavior and surface failed writes/settings instead of returning
+early; bound timeouts, query length, result limits/offsets, batch sizes and
+response sizes; expose only <code>id/title/url/snippet</code> results; and use
+scoped search versus indexing credentials where the engine supports them.
+Add contract tests, package-import/type checks, and a disposable local engine
+integration test for each adapter, plus docs runtime still starting unconfigured
+when no credentials are present.</p>
+
+<p><a href="/reference">Next: the configuration reference →</a></p>

@@ -1,0 +1,27 @@
+/* Compact monochrome label. Tone is encoded by border/fill weight, not hue. */
+.k-badge {
+  display: inline-flex;
+  align-items: center;
+  font-size: 0.72rem;
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  vertical-align: middle;
+  padding: 0.08rem 0.55rem;
+  border: 1px solid var(--border, #c9cdd6);
+  border-radius: 999px;
+  color: var(--ink, #1c2333);
+  background: transparent;
+}
+
+.k-badge[data-tone="neutral"] { border-color: var(--border, #c9cdd6); }
+.k-badge[data-tone="info"] { border-style: dashed; background: rgba(127, 127, 127, 0.06); }
+.k-badge[data-tone="success"] { border-color: currentColor; background: rgba(127, 127, 127, 0.14); }
+.k-badge[data-tone="warning"] { border-width: 2px; padding-block: 0.02rem; }
+.k-badge[data-tone="danger"] {
+  border-color: var(--ink, #1c2333);
+  background: var(--ink, #1c2333);
+  color: var(--bg, #ffffff);
+}

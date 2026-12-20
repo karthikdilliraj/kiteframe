@@ -1,0 +1,45 @@
+/* Native progress, monochrome. Determinate shows the percentage; the
+   indeterminate state omits `value` and outlines the track so the two states
+   read differently without adding colour. */
+.k-progress {
+  margin: 0.9rem 0;
+  color: var(--ink, #1c2333);
+}
+
+.k-progress-label { display: block; }
+
+.k-progress-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+  font-size: 0.9rem;
+  line-height: 1.45;
+}
+
+.k-progress-text { font-weight: 600; }
+
+.k-progress-value {
+  color: var(--muted, #5b6478);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.k-progress-bar {
+  display: block;
+  width: 100%;
+  height: 0.7rem;
+  margin-top: 0.35rem;
+  accent-color: var(--ink, #1c2333);
+}
+
+.k-progress-bar:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+
+.k-progress[data-state="indeterminate"] .k-progress-bar {
+  outline: 1px dashed var(--muted, #5b6478);
+  outline-offset: 1px;
+  opacity: 0.8;
+}

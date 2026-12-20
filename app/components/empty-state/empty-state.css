@@ -1,0 +1,27 @@
+/* Quiet placeholder: dashed monochrome frame, no live-region semantics. */
+.k-empty-state {
+  border: 1px dashed var(--border, #c9cdd6);
+  border-radius: 10px;
+  padding: 1.5rem 1.25rem;
+  margin: 1rem 0;
+  text-align: center;
+  color: var(--ink, #1c2333);
+  background: transparent;
+}
+
+.k-empty-state-title { margin: 0 0 0.35rem; font-size: 1.05rem; line-height: 1.4; }
+
+.k-empty-state-message {
+  max-width: 34rem;
+  margin: 0 auto;
+  color: var(--muted, #5b6478);
+  line-height: 1.55;
+}
+
+.k-empty-state-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+  margin-top: 0.9rem;
+}

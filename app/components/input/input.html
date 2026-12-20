@@ -1,0 +1,11 @@
+<input
+  class="k-input"
+  k-bind:id="id"
+  k-bind:name="name"
+  k-bind:type="type || 'text'"
+  k-bind:value="value === undefined || value === null ? null : value"
+  k-bind:placeholder="placeholder"
+  k-bind:required="required"
+  k-bind:disabled="disabled"
+  k-bind:aria-invalid="invalid ? 'true' : null"
+  k-bind:aria-describedby="describedBy">

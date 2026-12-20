@@ -1,0 +1,12 @@
+<div class="k-dialog" data-k-dialog>
+  <button class="k-dialog-trigger" type="button" data-k-dialog-open aria-haspopup="dialog" k-bind:aria-controls="id" k-text="trigger"></button>
+  <dialog class="k-dialog-panel" open k-bind:id="id" k-bind:aria-labelledby="id ? id + '-title' : null">
+    <header class="k-dialog-header">
+      <h2 class="k-dialog-title" k-bind:id="id ? id + '-title' : null" k-text="title"></h2>
+      <button class="k-dialog-close" type="button" data-k-dialog-close k-bind:aria-label="closeLabel || 'Close dialog'">
+        <span aria-hidden="true">×</span>
+      </button>
+    </header>
+    <div class="k-dialog-body" k-if="children" k-html="children"></div>
+  </dialog>
+</div>

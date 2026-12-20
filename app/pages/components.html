@@ -1,0 +1,266 @@
+<h1>Component library <span class="badge">SSR + optional JS</span></h1>
+<p>The same manifest components from <code>components/</code>, rendered as plain HTML.
+   Most need no client JavaScript at all. Tabs and dialog are progressively enhanced:
+   their server-rendered content stays usable on its own, and a small module included
+   on this page adds the richer keyboard and modal behaviour. Switch themes with
+   <a href="?theme=dark">?theme=dark</a>.</p>
+
+<k-breadcrumbs k-with="crumbs"></k-breadcrumbs>
+
+<section class="card">
+  <h2>Badges <span class="badge">k-badge</span></h2>
+  <p>Compact labels. Tones are monochrome: <code>neutral</code> outline,
+     <code>info</code> dashed, <code>success</code> filled wash,
+     <code>warning</code> heavy border, <code>danger</code> inverted ink.</p>
+  <p>
+    <k-badge label="Neutral"></k-badge>
+    <k-badge label="Info" tone="info"></k-badge>
+    <k-badge label="Success" tone="success"></k-badge>
+    <k-badge label="Warning" tone="warning"></k-badge>
+    <k-badge label="Danger" tone="danger"></k-badge>
+  </p>
+  <k-badge label="{ 'Escaped & safe: 100%' }"></k-badge>
+</section>
+
+<section class="card">
+  <h2>Alerts <span class="badge">k-alert</span></h2>
+  <k-alert title="Saved" message="Your changes were written to the server." tone="success"></k-alert>
+  <k-alert title="Check the form" message="The e-mail field needs a valid address." tone="warning"></k-alert>
+  <p class="dim">Static alerts are ordinary markup — no <code>role=&quot;alert&quot;</code> and
+     no live announcements. For feedback that appears after load, opt in explicitly:
+     <code>&lt;k-alert … live&gt;</code>.</p>
+</section>
+
+<section class="card">
+  <h2>Fields <span class="badge">k-field</span></h2>
+  <p>The native control lives in the children slot. Help and error IDs derive from
+     <code>id</code>, so the control points at them with
+     <code>aria-describedby=&quot;demo-email-help demo-email-error&quot;</code>.
+     The surrounding form is untouched.</p>
+  <form method="get" action="/components">
+    <k-field id="demo-email" label="E-mail" required help="We only use this for receipts." error="Enter an address like name@example.com.">
+      <input id="demo-email" name="email" type="email" required value="not-an-address"
+             aria-invalid="true" aria-describedby="demo-email-help demo-email-error">
+    </k-field>
+    <button type="submit">Try the form</button>
+  </form>
+</section>
+
+<section class="card">
+  <h2>Form controls <span class="badge">k-input · k-textarea · k-select · k-checkbox · k-radio-group</span></h2>
+  <p><code>k-input</code>, <code>k-textarea</code> and <code>k-select</code> compose
+     inside <code>k-field</code>: the field still owns the label and the
+     <code>id-help</code>/<code>id-error</code> wiring, while the control receives
+     them through <code>describedBy</code>. Checkboxes and radio groups bring their
+     own native label or fieldset/legend.</p>
+  <form method="get" action="/components">
+    <input type="hidden" name="theme" k-bind:value="theme" k-if="theme">
+    <k-field id="demo-full-name" label="Full name" required help="Shown on shared links.">
+      <k-input id="demo-full-name" name="full-name" value="Ada Lovelace" required
+               describedBy="demo-full-name-help"></k-input>
+    </k-field>
+    <k-field id="demo-contact-email" label="Contact e-mail" required help="We only use this for receipts.">
+      <k-input id="demo-contact-email" name="email" type="email" value="ada@example.com" required
+               describedBy="demo-contact-email-help"></k-input>
+    </k-field>
+    <k-field id="demo-notes" label="Notes" help="Plain text; line breaks are kept.">
+      <k-textarea id="demo-notes" name="notes" rows="{4}" value="Deliver to the side entrance."
+                  placeholder="Anything we should know?" describedBy="demo-notes-help"></k-textarea>
+    </k-field>
+    <k-field id="demo-plan" label="Plan" help="Disabled options stay visible but cannot be chosen.">
+      <k-select id="demo-plan" name="plan" k-with="{ options: planOptions, value: 'pro' }"
+                describedBy="demo-plan-help"></k-select>
+    </k-field>
+    <k-checkbox id="demo-digest" name="digest" value="weekly" label="Send me the weekly digest" checked></k-checkbox>
+    <k-checkbox id="demo-security" name="alerts" value="security" label="Security alert e-mails"></k-checkbox>
+    <k-radio-group name="billing" legend="Billing period" value="monthly"
+                   options="{ billingOptions }" required
+                   describedBy="demo-billing-help"></k-radio-group>
+    <p class="dim" id="demo-billing-help">One option is selected by value; the disabled option
+       keeps native group validation.</p>
+    <k-field id="demo-locked" label="Account ID" help="Read-only for your role.">
+      <k-input id="demo-locked" name="account" value="acct_1042" disabled
+               describedBy="demo-locked-help"></k-input>
+    </k-field>
+    <button type="submit">Submit with GET</button>
+  </form>
+  <p class="dim">This is an ordinary <code>method="get"</code> form. The browser submits
+     successful controls into the query string: checked boxes include their
+     <code>value</code>, unchecked boxes are omitted, disabled controls are skipped,
+     and the selected radio is the only member of its group submitted. The
+     <code>theme</code> query is carried along so the dark showcase survives a submit.</p>
+</section>
+
+<section class="card">
+  <h2>Empty state <span class="badge">k-empty-state</span></h2>
+  <k-empty-state title="No saved searches" message="Searches you keep will appear here, ready to run again.">
+    <a href="/items/1">Browse an item</a>
+  </k-empty-state>
+</section>
+
+<section class="card">
+  <h2>Pagination <span class="badge">k-pagination</span></h2>
+  <p>Every URL is supplied by the page. Previous/next steps render as links only
+     when their URL exists; at the first or last edge they become inert labels.
+     The current item is a <code>aria-current=&quot;page&quot;</code> span.</p>
+  <k-pagination k-with="pagination"></k-pagination>
+  <k-pagination k-with="firstPage"></k-pagination>
+  <k-pagination k-with="lastPage"></k-pagination>
+</section>
+
+<section class="card">
+  <h2>Disclosure <span class="badge">k-disclosure</span></h2>
+  <p>Native <code>&lt;details&gt;/&lt;summary&gt;</code>: keyboard and screen-reader
+     behaviour comes from the browser. <code>open</code> only sets the initial state.</p>
+  <k-disclosure title="What is a partial?">
+    <p>A plain HTML template the server includes with a typed prop scope — no custom
+       element registration and no shadow DOM.</p>
+  </k-disclosure>
+  <k-disclosure title="Themes" open>
+    <p>This panel starts open. The same markup switches between the default and dark
+       theme manifests.</p>
+  </k-disclosure>
+</section>
+
+<section class="card">
+  <h2>Progress <span class="badge">k-progress</span></h2>
+  <p>Native <code>&lt;progress&gt;</code> inside a <code>&lt;label&gt;</code>, so assistive
+     technology gets both a name and the current value. Supplying <code>value</code>
+     gives a determinate bar; omitting it gives the browser's indeterminate state.
+     The percentage text is a readable fallback and <code>valueText</code> can replace it.</p>
+  <k-progress label="Upload" value="{42}"></k-progress>
+  <k-progress label="Checks passed" k-with="{ value: 3, max: 5, valueText: '3 of 5 checks' }"></k-progress>
+  <k-progress label="Indexing content"></k-progress>
+</section>
+
+<section class="card">
+  <h2>Tabs <span class="badge">k-tabs</span></h2>
+  <p>Every direct child of <code>&lt;k-tabs&gt;</code> is a panel. Without JavaScript the
+     panels are ordinary sections in document order, each led by its heading. The
+     heading also supplies the tab label unless the panel sets
+     <code>data-k-tab-label</code>, so the label is written only once.</p>
+  <k-tabs id="account-tabs" label="Account settings">
+    <section>
+      <h2>Profile</h2>
+      <p>Your display name and the details other people see.</p>
+      <k-field id="demo-name" label="Display name" help="Visible on shared links.">
+        <input id="demo-name" name="display-name" type="text" value="Ada Lovelace" aria-describedby="demo-name-help">
+      </k-field>
+    </section>
+    <section>
+      <h2>Notifications</h2>
+      <p>Choose which summaries arrive by e-mail. The native checkboxes keep their own
+         labels and form values.</p>
+      <p><label><input type="checkbox" name="digest" checked> Weekly digest</label></p>
+      <p><label><input type="checkbox" name="security"> Security alerts</label></p>
+    </section>
+    <section>
+      <h2>Billing</h2>
+      <p>Plans are billed monthly; changes apply at the next renewal date.</p>
+      <p><a href="/items/1">View the latest invoice</a></p>
+    </section>
+  </k-tabs>
+  <p class="dim">The module adds a tablist, roving tabindex, Arrow keys, Home/End and
+     <code>aria-selected</code>/<code>hidden</code> panel state. Include it with
+     <code>&lt;script type="module" src="/components/tabs/tabs.js"&gt;&lt;/script&gt;</code>.</p>
+</section>
+
+<section class="card">
+  <h2>Dialog <span class="badge">k-dialog</span></h2>
+  <p>The server renders an open native <code>&lt;dialog&gt;</code>, so its content is
+     readable inline when no script runs. With the module, the trigger appears and the
+     same content opens with <code>showModal()</code>; Escape, the focus trap, the
+     backdrop and focus return to the trigger are native behaviour.</p>
+  <k-dialog id="demo-dialog" title="Delete the saved search?" trigger="Open dialog">
+    <p>This panel is server-rendered markup, not reconstructed by the client. Deleting
+       the saved search cannot be undone.</p>
+    <p><a href="/items/1">Open a related item</a></p>
+  </k-dialog>
+  <p class="dim">Include the enhancer with
+     <code>&lt;script type="module" src="/components/dialog/dialog.js"&gt;&lt;/script&gt;</code>.</p>
+</section>
+
+<section class="card">
+  <h2>Table <span class="badge">k-table</span></h2>
+  <p>A native <code>&lt;table&gt;</code> with a component-owned caption and a focusable
+     horizontal scroll region. The caller supplies the sections and rows — including
+     <code>th scope</code> — through the children slot; nothing is sorted or fetched
+     on the client.</p>
+  <k-table caption="Quarterly revenue by region" label="Quarterly revenue by region — horizontally scrollable">
+    <thead>
+      <tr>
+        <th scope="col">Region</th>
+        <th scope="col" class="k-table-numeric">Q1</th>
+        <th scope="col" class="k-table-numeric">Q2</th>
+        <th scope="col">Trend</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr k-for="row in tableRows">
+        <th scope="row" k-text="row.region"></th>
+        <td class="k-table-numeric" k-text="row.q1"></td>
+        <td class="k-table-numeric" k-text="row.q2"></td>
+        <td k-text="row.trend"></td>
+      </tr>
+    </tbody>
+    <tfoot>
+      <tr>
+        <th scope="row">Total</th>
+        <td class="k-table-numeric" k-text="tableTotal.q1"></td>
+        <td class="k-table-numeric" k-text="tableTotal.q2"></td>
+        <td k-text="tableTotal.trend"></td>
+      </tr>
+    </tfoot>
+  </k-table>
+  <p class="dim">The <code>role=&quot;region&quot;</code> wrapper takes keyboard focus
+     (arrows/Page Up/Page Down scroll it when the table is wider than the column)
+     and names itself from <code>label</code>, falling back to the caption.</p>
+</section>
+
+<section class="card">
+  <h2>Skeleton <span class="badge">k-skeleton</span></h2>
+  <p>Decorative placeholders with three shapes (<code>text</code>, <code>block</code>,
+     <code>circle</code>) and three sizes (<code>sm</code>, <code>md</code>,
+     <code>lg</code>). They are <code>aria-hidden</code>, hold no controls and make no
+     announcements; the optional pulse stops under <code>prefers-reduced-motion</code>.</p>
+  <div role="region" aria-labelledby="skeleton-demo-label">
+    <h3 id="skeleton-demo-label">Loading recent activity</h3>
+    <p><k-skeleton shape="text" width="65%"></k-skeleton></p>
+    <p><k-skeleton shape="text" size="sm" width="40%"></k-skeleton></p>
+    <p><k-skeleton shape="block" size="lg"></k-skeleton></p>
+    <p><k-skeleton shape="circle" size="sm"></k-skeleton>
+       <k-skeleton shape="text" size="sm" width="30%"></k-skeleton></p>
+  </div>
+  <p class="dim">Showing and replacing skeletons is caller-controlled. While data is
+     actually pending, the caller can mark this labelled region
+     <code>aria-busy=&quot;true&quot;</code> and swap the placeholders for real content
+     when it arrives; do not add <code>aria-live</code> to the placeholders.</p>
+</section>
+
+<section class="card">
+  <h2>Card composition <span class="badge">k-card</span></h2>
+  <p><code>k-card</code> keeps its existing <code>title</code>/<code>body</code> props
+     and renders child content into its slot in page scope. Here the slot contains a
+     nested <code>k-table</code> plus a <code>k-skeleton</code>:</p>
+  <k-card title="Invoice summary"
+          body="A card is a partial with a children slot. The table and skeleton below are separate components rendered by the page first, then slotted into this card.">
+    <k-table caption="Open invoices by team" label="Open invoices by team — horizontally scrollable">
+      <thead>
+        <tr>
+          <th scope="col">Team</th>
+          <th scope="col" class="k-table-numeric">Open</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr k-for="row in cardRows">
+          <th scope="row" k-text="row.team"></th>
+          <td class="k-table-numeric" k-text="row.open"></td>
+        </tr>
+      </tbody>
+    </k-table>
+    <p><k-skeleton shape="text" size="sm" width="35%"></k-skeleton></p>
+  </k-card>
+</section>
+
+<script type="module" src="/components/tabs/tabs.js"></script>
+<script type="module" src="/components/dialog/dialog.js"></script>

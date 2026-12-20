@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kiteframe · directive playground</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <nav>
+    <a class="brand" href="/">🪁 Kiteframe</a>
+    <a href="/">Directives</a>
+    <a href="/todos">Todo app</a>
+    <a href="/board">Drag &amp; drop</a>
+  </nav>
+
+  <main k-data="{ name: query.name || 'World', admin: query.admin === 'on', debug: query.debug === 'on' }">
+    <section class="card hero">
+      <h1 k-text="`Hello, ${name}!`">Hello!</h1>
+      <p>This page was rendered on the server. Every <code>k-*</code> directive was parsed,
+         evaluated and patched into plain HTML before it reached your browser —
+         use “View source” to see the final DOM markup. No client-side JavaScript.</p>
+      <form class="row" method="get" action="/">
+        <input name="name" placeholder="Your name" k-bind:value="query.name || ''">
+        <input type="hidden" name="qty" k-bind:value="query.qty || ''">
+        <label><input type="checkbox" name="admin" k-bind:checked="admin"> admin</label>
+        <label><input type="checkbox" name="debug" k-bind:checked="debug"> debug</label>
+        <button>Re-render</button>
+      </form>
+      <p class="hint">Submitting the form re-renders the whole page on the server.</p>
+    </section>
+
+    <section class="card" k-if="admin">
+      <h2>🔐 Admin panel <span class="badge">k-if + k-for + k-html</span></h2>
+      <p>Rendered only when <code>?admin=on</code>. These rows are live server state,
+         repeated with <code>k-for</code>:</p>
+      <table>
+        <tr k-for="row in serverRows">
+          <th k-text="row.label"></th>
+          <td k-text="row.value"></td>
+        </tr>
+      </table>
+      <p class="banner" k-html="banner"></p>
+    </section>
+
+    <section class="card" k-if="!admin">
+      <h2>🔒 Guest view <span class="badge">k-if</span></h2>
+      <p>Tick <strong>admin</strong> above and re-render to swap this block for the admin panel.
+         The branch that isn’t taken never reaches the browser.</p>
+    </section>
+
+    <section class="card">
+      <h2>Directive reference <span class="badge">k-for + k-class</span></h2>
+      <ul class="features">
+        <li k-for="(f, i) in features" k-class="{ first: i === 0 }">
+          <span class="icon" k-text="f.icon"></span>
+          <div>
+            <strong k-text="`${i + 1}. ${f.name}`"></strong>
+            <p k-text="f.summary"></p>
+          </div>
+        </li>
+      </ul>
+    </section>
+
+    <section class="card" k-data="{ price: 49, qty: Math.max(1, Number(query.qty) || 1), tax: 0.08 }">
+      <h2>Order calculator <span class="badge">nested k-data + k-text</span></h2>
+      <p>A nested <code>k-data</code> opens a child scope. Expressions support template
+         literals, <code>Math</code>, arrow functions and more.</p>
+      <form class="row" method="get" action="/">
+        <input type="hidden" name="name" k-bind:value="query.name || ''">
+        <input type="hidden" name="admin" k-bind:value="query.admin || ''">
+        <input type="hidden" name="debug" k-bind:value="query.debug || ''">
+        <label>Qty <input type="number" name="qty" min="1" k-bind:value="qty"></label>
+        <button>Recalculate</button>
+      </form>
+      <p class="total">
+        <span k-text="`${qty} × $${price.toFixed(2)}`"></span> + 8% tax →
+        <strong k-text="`$${(price * qty * (1 + tax)).toFixed(2)}`"></strong>
+      </p>
+      <p class="hint" k-if="qty > 5">Bulk order! A discount would apply here. 🎉</p>
+    </section>
+
+    <section class="card">
+      <h2>Bindings &amp; visibility <span class="badge">k-bind + k-show</span></h2>
+      <p>
+        <a k-bind:href="query.next || '/todos'" k-text="`Continue to ${query.next || '/todos'} →`"></a>
+        <span class="badge">k-bind:href</span>
+      </p>
+      <div class="debug" k-show="debug">
+        <strong>Debug panel (k-show)</strong>
+        <pre k-text="JSON.stringify(query, null, 2)"></pre>
+      </div>
+      <p class="hint" k-if="!debug">Tick <strong>debug</strong> to reveal the query state with <code>k-show</code>.</p>
+    </section>
+  </main>
+
+  <footer>Rendered by Kiteframe at <span k-text="new Date().toISOString()"></span> · zero dependencies</footer>
+</body>
+</html>

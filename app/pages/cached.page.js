@@ -1,0 +1,1 @@
+export default { cache: 30 };

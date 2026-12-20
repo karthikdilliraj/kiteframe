@@ -1,0 +1,12 @@
+<section class="card">
+  <h1>Island → server method <span class="badge">fetch + action</span></h1>
+  <p>What you type is client state (<code>k-model</code>); the button calls a
+     <strong>server action</strong> over <code>fetch</code> with the CSRF header, and the
+     JSON reply lands back in the island — no navigation.</p>
+  <div k-hydrate="rpc" k-with="{ name, reply, error, csrfToken }">
+    <label>Name <input k-model="name" placeholder="Ada"></label>
+    <button class="k-button" type="button" k-on:click="call()">Ask the server</button>
+    <p k-if="reply"><b>Server says:</b> <code k-text="reply"></code></p>
+    <p k-if="error" class="error-text" k-text="error"></p>
+  </div>
+</section>

@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Todos · Kiteframe</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <nav>
+    <a class="brand" href="/">🪁 Kiteframe</a>
+    <a href="/">Directives</a>
+    <a href="/todos">Todo app</a>
+    <a href="/board">Drag &amp; drop</a>
+  </nav>
+
+  <main k-data="{ remaining: todos.filter(t => !t.done).length }">
+    <section class="card">
+      <h1>Todo list <span class="badge" k-text="`${remaining} left`"></span></h1>
+      <p class="hint">A classic todo app with <strong>zero client-side JavaScript</strong>:
+         every add / toggle / delete posts to the server, which patches the template
+         and returns freshly rendered HTML.</p>
+
+      <form class="row" method="post" action="/todos/add">
+        <input name="title" placeholder="What needs doing?" required maxlength="200">
+        <button>Add</button>
+      </form>
+
+      <ul class="todos">
+        <li k-for="todo in todos" k-class="{ done: todo.done }">
+          <form method="post" action="/todos/toggle">
+            <input type="hidden" name="id" k-bind:value="todo.id">
+            <button class="toggle" k-bind:aria-label="todo.done ? 'Mark as not done' : 'Mark as done'"
+                    k-text="todo.done ? '✓' : '○'">○</button>
+          </form>
+          <span class="title" k-text="todo.title"></span>
+          <form method="post" action="/todos/delete">
+            <input type="hidden" name="id" k-bind:value="todo.id">
+            <button class="delete" aria-label="Delete">×</button>
+          </form>
+        </li>
+      </ul>
+
+      <p k-if="todos.length === 0">Nothing here yet — add your first todo above. 🌱</p>
+      <p k-if="remaining === 0 && todos.length > 0">All done! 🎉</p>
+
+      <form method="post" action="/todos/clear" k-if="todos.some(t => t.done)">
+        <button class="secondary">Clear completed</button>
+      </form>
+    </section>
+  </main>
+
+  <footer>State lives in server memory and resets on restart · rendered with k-data, k-for, k-if, k-text, k-bind, k-class</footer>
+</body>
+</html>

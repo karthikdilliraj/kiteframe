@@ -1,0 +1,15 @@
+<select
+  class="k-select"
+  k-bind:id="id"
+  k-bind:name="name"
+  k-bind:required="required"
+  k-bind:disabled="disabled"
+  k-bind:aria-invalid="invalid ? 'true' : null"
+  k-bind:aria-describedby="describedBy">
+  <option
+    k-for="(option, index) in options"
+    k-bind:value="option.value ?? option.label"
+    k-bind:disabled="option.disabled"
+    k-bind:selected="value !== undefined && value !== null && String(value) === String(option.value ?? option.label)"
+    k-text="option.label"></option>
+</select>

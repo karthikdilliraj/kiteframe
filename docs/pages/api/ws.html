@@ -1,0 +1,21 @@
+<h1>WS — pub/sub hub <span class="tag">framework/ws.js</span></h1>
+<dl>
+<dt><code>hub()</code> → <code>{ size, add, remove, send, sendTo, broadcast }</code></dt><dd>a tiny pub/sub over Bun WebSockets, tags sockets with an identity so messages route per
+user. A failed <code>send</code> drops the dead socket from the set.</dd>
+</dl>
+
+<dl>
+<dt><code>hub.add(ws, identity?)</code> / <code>hub.remove(ws)</code></dt><dd>register/forget a connection — call from the server's <code>websocket.open</code>/<code>close</code>.</dd>
+<dt><code>hub.send(ws, data)</code> → boolean</dt><dd>send (JSON-serialized unless already a string); false + removal on the dead path.</dd>
+<dt><code>hub.sendTo(identity, data)</code></dt><dd>every socket with that identity.</dd>
+<dt><code>hub.broadcast(data)</code></dt><dd>everyone.</dd>
+</dl>
+
+<pre><code>const live = hub();
+start({
+  middleware: [async () =&gt; ({ hub: live })],       // actions read ctx.hub
+  websocket: { path: '/live', identify: (req) =&gt; ({ userId }),
+    open(ws) { live.add(ws, ws.data?.userId); }, close(ws) { live.remove(ws); } },
+});
+// after a mutation:
+ctx.hub.sendTo(ctx.user.id, { type: 'todos', todos: todosFor(ctx.user.id) });</code></pre>

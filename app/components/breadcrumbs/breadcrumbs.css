@@ -1,0 +1,46 @@
+/* Breadcrumb trail: quiet links, a bold current crumb, and an explicit
+   decorative separator (aria-hidden), never a colour-only distinction. */
+.k-breadcrumbs { margin: 0.75rem 0; }
+
+.k-breadcrumbs-list {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.35rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.k-breadcrumbs-item {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.35rem;
+  margin: 0;
+  min-width: 0;
+}
+
+.k-breadcrumbs-separator {
+  color: var(--muted, #5b6478);
+  font-size: 0.85rem;
+  user-select: none;
+}
+
+.k-breadcrumbs-link {
+  color: var(--ink, #1c2333);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  text-decoration-thickness: 1px;
+}
+
+.k-breadcrumbs-link:hover { text-decoration-thickness: 2px; }
+
+.k-breadcrumbs-link:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+
+.k-breadcrumbs-current {
+  color: var(--ink, #1c2333);
+  font-weight: 600;
+}

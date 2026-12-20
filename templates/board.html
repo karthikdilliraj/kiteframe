@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Board · Kiteframe</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <nav>
+    <a class="brand" href="/">🪁 Kiteframe</a>
+    <a href="/">Directives</a>
+    <a href="/todos">Todo app</a>
+    <a href="/board">Drag &amp; drop</a>
+  </nav>
+
+  <main k-html="region"></main>
+
+  <footer>Server-rendered, then hydrated with the same engine · drag state lives in the browser · reload resets the board</footer>
+
+  <script type="module" src="/board.js"></script>
+</body>
+</html>

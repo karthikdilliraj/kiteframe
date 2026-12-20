@@ -1,0 +1,11 @@
+<textarea
+  class="k-textarea"
+  k-bind:id="id"
+  k-bind:name="name"
+  k-bind:rows="rows === undefined || rows === null ? 3 : rows"
+  k-bind:placeholder="placeholder"
+  k-bind:required="required"
+  k-bind:disabled="disabled"
+  k-bind:aria-invalid="invalid ? 'true' : null"
+  k-bind:aria-describedby="describedBy"
+  k-text="value === undefined || value === null ? '' : value"></textarea>
