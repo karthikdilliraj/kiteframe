@@ -79,7 +79,7 @@ bun run bench:kit     # full-stack bench: auth + CSRF + sqlite loaders
 
 ## Runtime: Bun only
 
-Kiteframe supports **Bun 1.3+**. This checkout pins **Bun 1.4.5** for development
+Kiteframe supports **Bun 1.3+**. This checkout pins **Bun 1.5.0** for development
 and deployment. The server uses `Bun.serve`; the engine, worker pool and
 backpressure use standard JS plus Bun-compatible `node:` modules (`node:worker_threads`,
 `node:path`); the client runtime is browser code and unaffected by the server runtime.
