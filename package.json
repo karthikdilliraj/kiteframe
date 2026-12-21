@@ -1,6 +1,6 @@
 {
   "name": "kiteframe",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Tiny directive-based SSR engine + full-stack framework: file routing, loaders/actions, nested layouts, hydration islands, theme plugins, component library, sessions, CSRF, security hardening. Bun-only, zero dependencies.",
   "type": "module",
   "main": "src/index.js",
